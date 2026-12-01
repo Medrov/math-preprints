@@ -1,0 +1,9 @@
+.lake/
+__pycache__/
+*.olean
+*.ilean
+*.aux
+*.out
+*.log
+check_finite
+check_finite.exe

@@ -1,0 +1,954 @@
+% Manuscript for author review.
+\documentclass[11pt]{article}
+\usepackage[hmargin=1.04in,top=1.00in,bottom=1.03in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\allowdisplaybreaks[1]
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\gauss}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_{q}}
+
+\title{Supercongruences for normalized odd moments of ballot numbers}
+\author{Islam Mederov}
+\date{}
+\hypersetup{
+  pdftitle={Supercongruences for normalized odd moments of ballot numbers},
+  pdfauthor={Islam Mederov}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For \(N\ge 1\), divide the sum of the \(d\)th powers of the ballot
+numbers in row \(2N-1\) of Pascal's triangle by the central
+coefficient \(\binom{2N-1}{N-1}\). For every odd \(d\), we prove
+that the resulting integers at indices \(M\) and \(pM\) are
+congruent modulo \(p^{3+3v_p(M)}\) for \(p\ge 5\), and modulo
+\(3^{2+3v_3(M)}\) for \(p=3\). This gives one proof for the cubic,
+quintic, and seventh-power supercongruences and extends them to
+every odd power. Polynomial representations of factorial unit
+products give congruences on blocks of length \(p\). A weighted
+Gaussian-binomial divisibility supplies the valuation of the
+central coefficient before division. We give sharp examples and
+an algorithm for computing residues along a \(p\)-power sequence.
+\end{abstract}
+
+\section{Introduction}
+
+Let
+\begin{equation}\label{eq:defs}
+ \begin{split}
+ U_N(k)&=\binom{2N-1}{k},\qquad
+ L_N(k)=\binom{2N-1}{k-1},\\
+ D_N(k)&=U_N(k)-L_N(k),\qquad
+ B_N(k)=U_N(k)+L_N(k)=\binom{2N}{k}.
+ \end{split}
+\end{equation}
+We put \(\binom{m}{j}=0\) for \(j<0\) or \(j>m\). The ballot
+numbers considered here are \(D_N(k)\) for \(0\le k<N\).
+They are nonnegative since the binomial coefficients increase up
+to the center. Their sum telescopes to \(C_N=\binom{2N-1}{N-1}\).
+For a positive integer \(d\), define
+\begin{equation}\label{eq:moment}
+ S_d(N)=\sum_{k=0}^{N-1}D_N(k)^d,\qquad
+ A_d(N)=\frac{S_d(N)}{C_N}.
+\end{equation}
+For instance, the ballot numbers for \(N=3\) are \(1,4,5\),
+giving \(A_3(3)=19\), \(A_5(3)=415\), and \(A_7(3)=9451\).
+
+The cubic, fifth, and seventh moments are OEIS A183069, A361889,
+and A361892, respectively \cite{oeis3,oeis5,oeis7}. In each entry
+Peter Bala states a congruence between indices \(np^r\) and
+\(np^{r-1}\) modulo \(p^{3r}\) for primes \(p\ge 5\).
+The computational audit \cite{audit} treats these conjectures as a
+family and records evidence for a smaller exponent at \(p=3\).
+The ballot numbers in \eqref{eq:defs} are the entries \(C_{2N,k}\)
+in the notation of Miana, Ohtsuka and Romero \cite{miana}.
+Their work treats identities for sums of these entries.
+Guo and Zeng \cite{guozeng} prove divisibility results for
+weighted sums of binomial products from the Catalan triangle.
+Guo and Lian \cite{guolian} establish the divisibility of
+partial sums of odd powers by the last binomial coefficient.
+The weighted form used here allows an even polynomial in the
+distance from the row's midpoint and a general antisymmetric
+polynomial in the adjacent coefficients.
+
+For an odd prime \(p\), define
+\[
+ \lambda_p=\begin{cases}
+  2,&p=3,\\
+  3,&p\ge5.
+ \end{cases}
+\]
+We write \(v_p\) for the usual valuation, with \(v_p(0)=+\infty\).
+
+\begin{theorem}\label{thm:main}
+Let \(d\ge 1\) be odd. Then \(A_d(N)\) is an integer for every
+\(N\ge 1\). For every odd prime \(p\) and every \(M\ge 1\),
+\begin{equation}\label{eq:step}
+ A_d(pM)\equiv A_d(M)\pmod{p^{\lambda_p+3v_p(M)}}.
+\end{equation}
+In particular, for all \(n,r\ge1\),
+\begin{equation}\label{eq:iterated-intro}
+ A_d(np^r)\equiv A_d(np^{r-1})
+ \pmod{p^{\lambda_p+3(r-1)+3v_p(n)}}.
+\end{equation}
+\end{theorem}
+
+The term \(3v_p(n)\) comes from the index at which the single
+step is taken. Formula \eqref{eq:iterated-intro} follows from
+\eqref{eq:step} by setting \(M=np^{r-1}\). The contribution of
+\(d=1\) is immediate from \(A_1(N)=1\).
+
+The denominator \(C_M\) can have a positive \(p\)-adic
+valuation. For example, \(C_3=10\) when \(p=5\). The proof
+establishes a congruence for the numerator at precision
+\(\lambda_p+3v_p(M)+v_p(C_M)\), so that division leaves
+\(\lambda_p+3v_p(M)\) powers of \(p\). Two divisibility
+arguments supply this precision. The first treats the
+relative change of binomial coefficients under scaling.
+The second treats weighted sums of the corrections in
+blocks of \(p\) indices. The weights in those two arguments
+come from different reflections.
+
+\section{Divisibility for weighted sums of adjacent binomials}
+
+The proof uses an even weight in the distance from the middle of
+a row, together with a polynomial that changes sign on exchanging
+two adjacent binomial coefficients. We establish the divisibility
+for an arbitrary initial interval of a row.
+
+For \(j\ge 1\), let \([j]_q=1+q+\cdots+q^{j-1}\), and put
+\([0]_q=0\). The Gaussian binomial \(\gauss{m}{k}\) is taken
+to be zero outside \(0\le k\le m\).
+
+\begin{lemma}[\(q\)-Lucas evaluation]\label{lem:qlucas}
+Let \(\zeta\) be a primitive \(e\)th root of unity, with \(e\ge2\).
+Write \(m=ae+s\), \(k=be+t\), where \(0\le s,t<e\) and
+\(0\le k\le m\). Then
+\begin{equation}\label{eq:qlucas}
+ \left.\gauss{m}{k}\right|_{q=\zeta}
+ =\binom{a}{b}\left.\gauss{s}{t}\right|_{q=\zeta}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The finite \(q\)-binomial theorem, obtained by induction on \(m\),
+gives
+\[
+ \prod_{i=0}^{m-1}(1+q^iT)=
+ \sum_{k=0}^m q^{k(k-1)/2}\gauss{m}{k}T^k .
+\]
+At \(q=\zeta\), a complete block of \(e\) factors is
+\(1-(-T)^e\). Therefore the coefficient of \(T^{be+t}\) on
+the product side is
+\[
+ (-1)^{(e+1)b}\binom{a}{b}\,
+ \zeta^{t(t-1)/2}\left.\gauss{s}{t}\right|_{q=\zeta}.
+\]
+The difference between \(k(k-1)/2\) and \(t(t-1)/2\) is
+\(eb(eb+2t-1)/2\). If \(e\) is odd, \(b(eb+2t-1)\) is even,
+and \((-1)^{(e+1)b}=1\). If \(e\) is even, then
+\(\zeta^{e/2}=-1\), and \(eb+2t-1\) is odd, giving the same
+factor \((-1)^{(e+1)b}\). Dividing by \(\zeta^{k(k-1)/2}\)
+proves the formula. See Sagan \cite{sagan} for the classical
+\(q\)-Lucas congruence.
+\end{proof}
+
+\begin{lemma}[Weighted divisibility]\label{lem:weighted}
+Let \(0\le v\le m\) and set
+\(\alpha_k=\binom{m}{k}\), \(\beta_k=\binom{m}{k-1}\), and
+\(x_k=m+1-2k\). If \(W\in\Z[X]\) and \(F\in\Z[Y,Z]\) satisfies
+\(F(Y,Z)=-F(Z,Y)\), then
+\begin{equation}\label{eq:weighted}
+ \binom{m}{v}\ \bigm|\
+ \sum_{k=0}^v W(x_k^2)\,F(\alpha_k,\beta_k).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Form a polynomial in \(q\) by replacing the adjacent binomial
+coefficients by \(\gauss{m}{k}\) and \(\gauss{m}{k-1}\), and
+\(x_k\) by \(w_k(q)=[m+1-k]_q-[k]_q\). We show that
+\(\gauss{m}{v}\) divides this polynomial in \(\Z[q]\).
+
+By the product formula for Gaussian binomials, the exponent of
+the cyclotomic polynomial \(\Phi_e(q)\) in \(\gauss{m}{v}\) is
+\[
+ \left\lfloor\frac{m}{e}\right\rfloor
+ -\left\lfloor\frac{v}{e}\right\rfloor
+ -\left\lfloor\frac{m-v}{e}\right\rfloor .
+\]
+It is one when \(v\bmod e>m\bmod e\) and zero otherwise.
+Fix a factor \(\Phi_e\), and let \(s=m\bmod e\).
+In a block \(k=je+u\) with \(0\le u<e\), evaluation at a
+primitive root \(\zeta\) gives the adjacent pair
+\[
+ \binom{\lfloor m/e\rfloor}{j}
+ \left(
+  \left.\gauss{s}{u}\right|_{q=\zeta},
+  \left.\gauss{s}{u-1}\right|_{q=\zeta}
+ \right).
+\]
+For \(u=0\) the lower coefficient is zero. At \(k>0\) this follows
+because \(k-1\) has residue \(e-1>s\), and at \(k=0\) it follows
+from the convention for a negative lower index.
+
+All nonzero pairs belong to \(0\le u\le s+1\). The last block
+contains this whole range because \(v\bmod e>s\). Under the
+reflection \(u\mapsto s+1-u\), Gaussian binomial symmetry exchanges
+the two entries of the displayed pair. Also
+\[
+ w_k(\zeta)=\frac{\zeta^u-\zeta^{s+1-u}}{1-\zeta}
+\]
+changes sign. Thus \(W(w_k(\zeta)^2)\) is unchanged and the
+polynomial \(F\) changes sign. Each block contributes zero.
+The other terms are zero because \(F(0,0)=0\).
+
+This gives divisibility by every cyclotomic factor over \(\Q[q]\).
+These factors are distinct, and their product \(\gauss{m}{v}\)
+is monic. Polynomial division gives an integral quotient.
+Setting \(q=1\) yields \eqref{eq:weighted}.
+\end{proof}
+
+In particular, \(C_N\mid S_d(N)\) for odd \(d\), by taking
+\(m=2N-1\), \(v=N-1\), \(W=1\), and \(F(Y,Z)=(Y-Z)^d\).
+For use with a prime \(p\), \eqref{eq:weighted} also holds in
+\(R=\Z_{(p)}\) for \(W\in R[X]\), by clearing its denominators
+prime to \(p\).
+
+\begin{remark}
+The polynomial argument handles the endpoint \(v\) without a
+full-row antisymmetry assumption. The final, possibly incomplete
+block is long enough at every root of unity relevant to the
+divisor. This feature makes the same lemma applicable to both
+rows used in the proof below.
+\end{remark}
+
+
+\section{Polynomial representations of factorial units}
+
+Fix an odd prime \(p\) and let \(R=\Z_{(p)}\), the ring of
+rational numbers with denominators prime to \(p\).
+All congruences in this section take place in \(R\), or
+coefficientwise in a polynomial ring over \(R\).
+For \(a\ge0\) put
+\begin{equation}\label{eq:units}
+ b_p(X)=\prod_{j=1}^{p-1}\left(1+\frac{pX}{j}\right),
+ \qquad
+ G_p(a)=\prod_{i=0}^{a-1} b_p(i).
+\end{equation}
+Thus
+\[
+ (pa)!=p^a a! \bigl((p-1)!\bigr)^a G_p(a).
+\]
+In the product for \(b_p(-1-X)\), changing \(j\) to \(p-j\)
+gives
+\begin{equation}\label{eq:bref}
+ b_p(-1-X)=b_p(X).
+\end{equation}
+Indeed, the constants \(-(p-j)/j\) from this substitution
+have product one.
+
+We first record the discrete summation bound used to
+interpolate \(G_p\). For polynomials \(f_1,\dots,f_s\in\Z[X]\)
+of degrees at most \(j_1,\dots,j_s\), set
+\[
+ T_{\mathbf f}(a)=
+ \sum_{0\le i_1<\cdots<i_s<a}\prod_{\nu=1}^s f_\nu(i_\nu).
+\]
+For the empty tuple the value is one. If the tuple is nonempty,
+\(T_{\mathbf f}(0)=0\) and
+\[
+ T_{\mathbf f}(a+1)-T_{\mathbf f}(a)
+ =f_s(a)T_{(f_1,\dots,f_{s-1})}(a).
+\]
+The identity
+\(\binom{X+1}{j+1}-\binom{X}{j+1}=\binom{X}{j}\)
+shows inductively that \(T_{\mathbf f}\) is a rational polynomial
+of degree at most \(D=s+\sum_{\nu}j_\nu\). Its values at nonnegative
+integers are integers, so its coefficients in the Newton basis
+\(\binom{X}{j}\) are the integers \(\Delta^j T_{\mathbf f}(0)\).
+Consequently \(D!T_{\mathbf f}(X)\in\Z[X]\). When multiplied by a
+coefficient in \(p^wR\), this polynomial has coefficients in
+\(p^{w-v_p(D!)}R\).
+
+\begin{lemma}[Factorial interpolation]\label{lem:unit}
+For any integer \(H\ge1\), there is \(F_H(X)\in R[X]\) with
+\(F_H(0)=1\), satisfying for all integers \(a\ge0\)
+\begin{equation}\label{eq:approxim}
+ F_H(a)\equiv G_p(a),\qquad
+ F_H(-a)G_p(a)\equiv 1\pmod{p^H}.
+\end{equation}
+It can be chosen with the following coefficientwise properties:
+\begin{align}
+ F_H(X)&\equiv 1\pmod{p^3} &&(p\ge5),\label{eq:normal5}\\
+ F_H(X)&\equiv 1+\frac32(X^3-X)\pmod{9} &&(p=3).\label{eq:normal3}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Suppose first that \(p\ge5\). The coefficient of \(X^j\) in
+\(b_p(X)-1\) belongs to \(p^{\max(3,j)}R\) for each
+\(1\le j\le p-1\). For \(j\ge3\) this follows by expansion.
+The sum \(\sum_{j=1}^{p-1}j^{-2}\) vanishes in \(\F_p\):
+multiplication of the nonzero residues by a unit with square
+different from one preserves the sum and multiplies it by a
+factor different from one. Pairing \(j\) and \(p-j\) gives
+\[
+ \sum_{j=1}^{p-1}\frac1j
+ =\frac p2\sum_{j=1}^{p-1}\frac{1}{j(p-j)}
+ \equiv0\pmod{p^2}.
+\]
+This treats the linear coefficient. For the quadratic coefficient
+use
+\[
+ 2\sum_{1\le i<j<p}\frac1{ij}
+ =\left(\sum_{i=1}^{p-1}\frac1i\right)^2-\sum_{i=1}^{p-1}\frac1{i^2},
+\]
+which vanishes modulo \(p\).
+
+Expand \(G_p(a)\) using a degree \(j_\nu\) from each selected
+factor. A tuple of \(s\) degrees contributes its coefficient
+times \(T_{\mathbf f}(a)\) for \(f_\nu(X)=X^{j_\nu}\). The
+coefficient belongs to \(p^wR\), where
+\(w=\sum_\nu\max(3,j_\nu)\). Discard tuples with \(w\ge H\),
+since their contributions at every nonnegative integer are
+divisible by \(p^H\). Only finitely many tuples remain. For
+\(s=1\) the degree bound \(D=j_1+1\) is at most \(p\).
+The valuation of \(D!\) is zero except when \(j_1=p-1\),
+when \(w\ge4\) and \(v_p(D!)=1\). For \(s\ge2\),
+\[
+ D\le w+s\le \frac43w,\qquad
+ v_p(D!)\le \frac{D}{p-1}\le\frac{w}{3}.
+\]
+Since \(w\ge 6\) in the latter case, each retained nonempty
+tuple has \(w-v_p(D!)\ge3\). The truncated expansion yields
+\(F_H\) with \eqref{eq:normal5}.
+
+For \(p=3\), the product is \(b_3(X)=1+\frac92 X(X+1)\).
+Keep the singleton term in the expansion of \(G_3(a)\)
+as the exact polynomial
+\[
+ \frac92\sum_{i=0}^{a-1} i(i+1)=\frac32(a^3-a).
+\]
+For \(s\ge2\), the coefficient of the corresponding nested sum
+is \((9/2)^s\), and the degree bound is \(D=3s\). The inequality
+\(v_3((3s)!)<3s/2\) follows by summing the terms
+\(\lfloor3s/3^j\rfloor\). Thus \(2s-v_3((3s)!)>s/2\), so \(2s-v_3((3s)!)\ge2\).
+All these terms have coefficients in \(9R\).
+Retain terms with \(2s<H\) for \(s\ge2\), just as above.
+This gives \eqref{eq:normal3} and the first congruence of
+\eqref{eq:approxim} also at \(p=3\).
+
+In both cases the nonempty sums vanish at zero. For
+\(a\ge0\) we have \(F_H(a+1)\equiv b_p(a)F_H(a)\pmod{p^H}\).
+This recurrence holds at all integer arguments, since the
+polynomials have coefficients in \(R\) and any integer has
+a nonnegative representative modulo \(p^H\).
+Iterating from \(-a\) to zero and using \eqref{eq:bref} gives
+\(F_H(-a)G_p(a)\equiv1\pmod{p^H}\).
+\end{proof}
+
+The interpolation yields a relative binomial estimate with a
+polynomial factor. This factor is needed at a variable lower index
+in the next section.
+
+\begin{lemma}[Relative binomial scaling]\label{lem:ratio}
+Let \(A,H\ge1\). There are polynomials \(J,V\in R[X]\) such that
+\(J\equiv1\pmod p\), \(J(A-X)=J(X)\), \(V(A-X)=V(X)\), and for
+each integer \(0\le k\le A\),
+\begin{align}
+ \frac{\binom{pA}{pk}}{\binom Ak}
+ &\equiv J(k)\pmod{p^H},\label{eq:jvalue}\\
+ J(k)-1&\equiv p^{\lambda_p}A k(A-k)V(k)\pmod{p^H}.\label{eq:jgain}
+\end{align}
+In particular, for \(0\le k\le A\),
+\begin{equation}\label{eq:jk}
+ \frac{\binom{pA}{pk}}{\binom Ak}-1\ \in\
+ p^{\lambda_p}A k(A-k)R .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+From \eqref{eq:units}, the exact quotient of binomials is
+\[
+ \frac{\binom{pA}{pk}}{\binom Ak}
+ =\frac{G_p(A)}{G_p(k)G_p(A-k)}\in R^\times.
+\]
+For brevity put \(F=F_H\), and define
+\[
+ J(X)=F(A)F(-X)F(X-A),\qquad
+ I(X)=F(-A)F(X)F(A-X).
+\]
+Both are symmetric under \(X\mapsto A-X\), and \(J\equiv1
+\pmod p\) follows from \eqref{eq:normal5} or \eqref{eq:normal3}.
+The congruences \eqref{eq:approxim} give \eqref{eq:jvalue}
+and \(J(k)I(k)\equiv 1\pmod{p^H}\).
+
+Consider the bivariate polynomial
+\[
+ \mathcal D(Y,Z)=F(Y+Z)F(-Y)F(-Z)-F(-Y-Z)F(Y)F(Z).
+\]
+For \(p\ge5\), \eqref{eq:normal5} gives \(\mathcal D\equiv0
+\pmod{p^3}\). At \(p=3\), substitute \eqref{eq:normal3}.
+Products of two nonconstant corrections vanish modulo \(9\).
+The leading polynomial \(X^3-X\) is odd, so
+\[
+ \mathcal D(Y,Z)\equiv 3\bigl((Y+Z)^3-Y^3-Z^3\bigr)
+ =9YZ(Y+Z)\equiv0\pmod{9}.
+\]
+This step gives a second factor of \(3\) in \(\mathcal D\)
+even though \(F-1\) has coefficients divisible by \(3\).
+
+In either case \(\mathcal D/p^{\lambda_p}\) is in \(R[Y,Z]\)
+and vanishes on each of \(Y=0\), \(Z=0\), and \(Y+Z=0\).
+The first two equalities give a factor \(YZ\).
+Substituting \(Z=-Y\) in what remains shows that it has a
+factor \(Y+Z\), since \(R[Y]\) has no zero divisors.
+After substituting \(Y=X\), \(Z=A-X\), we conclude that
+\(J-I\) belongs to \(p^{\lambda_p}A X(A-X)R[X]\).
+Its quotient by this factor is symmetric because \(A>0\),
+both \(J\) and \(I\) are symmetric, and \(R[X]\) is a domain.
+
+At the integer indices \(k\) we have
+\[
+ (J(k)-1)(J(k)+1)\equiv J(k)\bigl(J(k)-I(k)\bigr)\pmod{p^H}.
+\]
+The polynomial \(J+1\) has an inverse modulo \(p^H\),
+given by the truncated series
+\(\frac12\sum_{\ell=0}^{H-1}(-(J-1)/2)^\ell\).
+Multiplication by this inverse gives \eqref{eq:jgain},
+with \(V\) symmetric. If \(0<k<A\), take
+\(H\ge \lambda_p+v_p(Ak(A-k))\) in
+\eqref{eq:jvalue} and \eqref{eq:jgain} to obtain
+\eqref{eq:jk}. At \(k=0,A\) the quotient is exactly one.
+\end{proof}
+
+The scalar estimate \eqref{eq:jk} is the
+Jacobsthal--Kazandzidis binomial congruence at odd primes
+\cite{kaz,robert}. The role of this derivation is to supply
+the symmetric polynomial in \eqref{eq:jgain}.
+Since \(2C_M=\binom{2M}{M}\), the central case \(A=2M\),
+\(k=M\), yields
+\begin{equation}\label{eq:central}
+ C_{pM}-C_M\in p^{\lambda_p}M^3 C_M R .
+\end{equation}
+
+
+\section{Congruences on blocks of length \(p\)}
+
+Assume \(d\ge3\) is odd. In the following polynomials the
+dependence on \(d\) is implicit. Write
+\begin{equation}\label{eq:error}
+ E_N(k)=
+ \sum_{\substack{1\le j\le d-2\\j\ {\rm odd}}}
+   \binom dj B_N(k)^{d-j}D_N(k)^j,
+ \qquad
+ \mathcal E_d(N)=\sum_{k=0}^{N-1}E_N(k).
+\end{equation}
+Expanding \((B_N+D_N)^d-(B_N-D_N)^d\) shows that
+\[
+ D_N(k)^d+E_N(k)=
+  2^{d-1}\bigl(U_N(k)^d-L_N(k)^d\bigr).
+\]
+Since \(L_N(k)=U_N(k-1)\) for \(k\ge 1\) and \(L_N(0)=0\),
+summing gives the exact identity
+\begin{equation}\label{eq:tele}
+ S_d(N)=2^{d-1}C_N^d-\mathcal E_d(N).
+\end{equation}
+Each monomial of \(E_N(k)\) contains at least two copies of
+\(B_N(k)\). This accounts for two factors from a nonzero
+residue class, with the third coming from a sum over the
+whole block.
+
+Fix \(M,H\ge1\). We continue to work in \(R=\Z_{(p)}\).
+For \(0\le k<2M\), put
+\begin{equation}\label{eq:tandx}
+ t=M-k,\qquad x=2M-1-2k,\qquad
+ K(M,k)=M k(2M-k)E_M(k).
+\end{equation}
+
+\begin{lemma}[Indices divisible by \(p\)]\label{lem:multiple}
+There is a polynomial \(P\in R[X]\), independent of \(k\), such that
+for \(0\le k<2M\),
+\begin{equation}\label{eq:multiple}
+ E_{pM}(pk)-E_M(k)\equiv
+ p^{\lambda_p}K(M,k)P(t^2)\pmod{p^H}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Both \(U_{pM}(pk)\) and \(L_{pM}(pk)\) are obtained from
+the corresponding coefficients at \((M,k)\) by multiplication
+by \(\binom{2pM}{pk}/\binom{2M}{k}\). In fact
+\[
+ U_M(k)=\frac{2M-k}{2M}\binom{2M}{k},
+ \qquad
+ L_M(k)=\frac{k}{2M}\binom{2M}{k}.
+\]
+The fractions on the right stay the same when \(M,k\)
+are replaced by \(pM,pk\). This gives the asserted scaling
+as an identity of rational numbers before any reduction
+modulo \(p^H\). The ratio is a unit in \(R\), so
+\eqref{eq:jvalue} with \(A=2M\) yields
+\(E_{pM}(pk)\equiv J(k)^d E_M(k)\pmod{p^H}\)
+by homogeneity of \(E_M(k)\) in the two coefficients.
+
+By \eqref{eq:jgain} the difference \(J(k)^d-1\) is
+congruent to
+\[
+ p^{\lambda_p}(2M)k(2M-k)\,
+ V(k)\sum_{j=0}^{d-1}J(k)^j
+ \pmod{p^H}.
+\]
+The polynomial after the integer factors is symmetric
+under \(k\mapsto2M-k\). When written in the variable \(t=M-k\),
+it is even. Taking \(P(t^2)\) to be twice this polynomial
+gives \eqref{eq:multiple}.
+\end{proof}
+
+\begin{lemma}[Indices prime to \(p\)]\label{lem:unitsblock}
+There is a polynomial \(Q\in R[X]\), independent of \(k\), such that
+for \(0\le k<2M\),
+\begin{equation}\label{eq:unitsblock}
+ \sum_{i=1}^{p-1} E_{pM}(pk+i)
+ \equiv p^3 M^2 U_M(k)^d\,x Q(x^2)\pmod{p^H}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write \(A_i=\binom{2pM-1}{pk+i}\) for \(0\le i<p\).
+For \(1\le i<p\) let
+\[
+ I_i(X)=\frac{1}{i}\sum_{\ell=0}^{H-1}(-pX/i)^\ell.
+\]
+This is an inverse of \(pX+i\) in the polynomial ring modulo
+\(p^H\). Let \(V_0(X)=1\) and
+\[
+ V_i(X)=V_{i-1}(X)\bigl(-1+2pM I_i(X)\bigr).
+\]
+Since \((pk+i) A_i=(2pM-pk-i)A_{i-1}\), the binomial
+recurrence gives \(A_i\equiv A_0 V_i(k)\pmod{p^H}\).
+Define \(L_i^*(X)=2V_{i-1}(X)I_i(X)\) and
+\(D_i^*(X)=V_i(X)-V_{i-1}(X)\). These satisfy
+\[
+ V_i+V_{i-1}=pM L_i^*,\qquad
+ D_i^*\equiv-2(-1)^{i-1}\pmod p .
+\]
+For the second identity use \(V_i\equiv(-1)^i\pmod p\).
+We also have \(L_i^*\equiv 2(-1)^{i-1}/i\pmod p\).
+
+At the index \(pk+i\), the two adjacent coefficients
+are \(A_i,A_{i-1}\). Substitute their congruences into
+\eqref{eq:error} to obtain
+\begin{align}
+ E_{pM}(pk+i)&\equiv(pM)^2 A_0^d T_i(k)\pmod{p^H},\label{eq:term}\\
+ T_i(X)&=\sum_{\substack{1\le j\le d-2\\ j\ {\rm odd}}}
+ \binom dj(pM)^{d-j-2}(L_i^*(X))^{d-j}(D_i^*(X))^j .\notag
+\end{align}
+The factor \((pM)^2\) was extracted at the polynomial level.
+Reducing \(T_i\) coefficientwise modulo \(p\) leaves only
+the term \(j=d-2\), so
+\[
+ T_i(X)\equiv
+ 4(-2)^{d-2}\binom d2\,\frac{(-1)^{i-1}}{i^2}\pmod p .
+\]
+The terms with \(i\) and \(p-i\) have opposite signs and
+equal square denominators modulo \(p\). Hence
+\(\sum_{i=1}^{p-1}T_i\in pR[X]\). In particular the factor
+obtained by summing \eqref{eq:term} is \(p^3 M^2\).
+
+Lemma~\ref{lem:multiple}'s exact scaling of the upper coefficient
+gives \(A_0\equiv J(k) U_M(k)\pmod{p^H}\). We have thus proved
+that, for some \(T\in R[X]\), the block sum is congruent to
+\(p^3M^2 U_M(k)^d T(k)\pmod{p^H}\).
+For \(1\le i<p\), reflection of \(pk+i\) at \(pM\) sends it to
+\[
+ 2pM-(pk+i)=p(2M-1-k)+(p-i).
+\]
+This swaps the adjacent coefficients \(U_{pM}\) and \(L_{pM}\).
+Consequently it negates \(E_{pM}\), since all the powers of
+their difference in \eqref{eq:error} are odd. Reflection of
+the entire block sends \(k\) to \(2M-1-k\); at this index
+\(U_M(k)\) is unchanged by binomial symmetry.
+It follows that we may replace \(T(k)\) in the congruence by
+\[
+ \frac{T(k)-T(2M-1-k)}{2}.
+\]
+The average uses the two congruences directly, without
+cancelling their prefactor. In the variable \(x=2M-1-2k\)
+the resulting polynomial is odd. Since \(2\) is a unit in \(R\),
+it has the form \(x Q(x^2)\) with \(Q\in R[X]\).
+\end{proof}
+
+\section{Weighted summation and normalization}
+
+We need to sum both block expressions over \(0\le k<M\).
+The two types of reflection in the preceding section produce
+different row weights. Lemma~\ref{lem:weighted} supplies the same
+central divisor in each case.
+
+\begin{lemma}[Divisibility of the block sums]\label{lem:sum}
+For \(P,Q\in R[X]\) and \(t,x,K\) as in \eqref{eq:tandx},
+\begin{align}
+ \sum_{k=0}^{M-1}K(M,k)P(t^2)&\in M^3C_M R,\label{eq:evensum}\\
+ \sum_{k=0}^{M-1}U_M(k)^d x Q(x^2)&\in MC_M R.\label{eq:oddsum}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+For arbitrary adjacent binomial coefficients
+\(\alpha=\binom{m}{k}\), \(\beta=\binom{m}{k-1}\), Pascal's
+formula and the binomial recurrence give
+\begin{equation}\label{eq:drift}
+ (m+1-2k)(\alpha+\beta)=(m+1)(\alpha-\beta).
+\end{equation}
+Take \(m=2M-1\) first, giving \(tB_M(k)=M D_M(k)\).
+For each odd \(1\le j\le d\) and each \(h\ge0\), it follows that
+\[
+ t^{2h+j}B_M(k)^d=M^j t^{2h}D_M(k)^j B_M(k)^{d-j}.
+\]
+The factor \(D_M(k)^j B_M(k)^{d-j}\) is an antisymmetric
+polynomial in \(U_M(k)\) and \(L_M(k)\). Apply
+Lemma~\ref{lem:weighted} on the row \(2M-1\), with endpoint
+\(M-1\) and weight \((2t)^{2h}\). Removing the unit \(2^{2h}\)
+shows that
+\begin{equation}\label{eq:evmom}
+ \sum_{k=0}^{M-1}t^{2h+j}B_M(k)^d\in M^jC_M R .
+\end{equation}
+
+Now \(k(2M-k)=M^2-t^2\), so \eqref{eq:error} and
+\(t B_M(k)=M D_M(k)\) give the exact formula
+\begin{equation}\label{eq:kernel}
+ \begin{split}
+ M^{d-3}K(M,k)=B_M(k)^d
+ \sum_{\substack{1\le j\le d-2\\j\ {\rm odd}}}\binom dj
+ \bigl(M^{d-j}t^j-M^{d-j-2}t^{j+2}\bigr).
+ \end{split}
+\end{equation}
+In each monomial \(M^{d-e}t^e\) on the right, \(e\) is odd
+and \(1\le e\le d\). After multiplication by \(P(t^2)\)
+and summation, \eqref{eq:evmom} makes each monomial contribute
+a multiple of \(M^{d-e}M^e C_M=M^d C_M\) in \(R\).
+Thus \(M^{d-3}\sum_k K(M,k)P(t^2)\in M^d C_M R\).
+Cancelling the nonzero factor \(M^{d-3}\) as an exact
+divisibility in \(R\) proves \eqref{eq:evensum}.
+
+For \eqref{eq:oddsum}, choose instead \(m=2M-2\), with
+\(\alpha,\beta\) from \eqref{eq:drift}. Then \(U_M(k)=\alpha+\beta\)
+and \(x U_M(k)=(2M-1)(\alpha-\beta)\). Hence
+\[
+ U_M(k)^d x Q(x^2)
+ =(2M-1)Q(x^2)(\alpha-\beta)(\alpha+\beta)^{d-1}.
+\]
+Lemma~\ref{lem:weighted} with endpoint \(M-1\) on this row
+gives the divisor \((2M-1)\binom{2M-2}{M-1}=M C_M\).
+This proves \eqref{eq:oddsum}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Integrality follows from Lemma~\ref{lem:weighted}, and the
+case \(d=1\) is immediate. Fix the odd prime \(p\) and \(M\ge1\).
+Put \(v=v_p(C_M)\) and choose \(H=\lambda_p+3v_p(M)+v\).
+Partitioning \(0,\ldots,pM-1\) into \(M\) consecutive blocks,
+we have
+\[
+ \mathcal E_d(pM)-\mathcal E_d(M)
+ =\sum_{k=0}^{M-1}\left(
+ E_{pM}(pk)-E_M(k)+\sum_{i=1}^{p-1}E_{pM}(pk+i)
+ \right).
+\]
+The congruence \eqref{eq:multiple} and divisor
+\eqref{eq:evensum} put the first contribution in
+\(p^{\lambda_p}M^3 C_M R=p^H R\).
+The congruence \eqref{eq:unitsblock} and divisor
+\eqref{eq:oddsum} put the second contribution in
+\(p^3 M^3 C_M R\subseteq p^H R\), since \(3\ge\lambda_p\).
+Thus \(\mathcal E_d(pM)\equiv\mathcal E_d(M)\pmod{p^H}\).
+By \eqref{eq:central} we also have
+\(C_{pM}\equiv C_M\pmod{p^H}\). The decomposition
+\eqref{eq:tele} therefore gives \(S_d(pM)\equiv S_d(M)\pmod{p^H}\).
+
+The identity
+\[
+ C_M\bigl(A_d(pM)-A_d(M)\bigr)
+ =S_d(pM)-S_d(M)-(C_{pM}-C_M)A_d(pM)
+\]
+shows that the left side belongs to \(p^H R\).
+As \(C_M/p^v\) is a unit, this leaves \(p^{H-v}\)
+as a divisor of the integer \(A_d(pM)-A_d(M)\). Since
+\(H-v=\lambda_p+3v_p(M)\), the theorem follows.
+\end{proof}
+
+
+\section{Consequences and computation}
+
+\subsection{The named sequences}
+
+At \(p\ge5\), Theorem~\ref{thm:main} gives the stated modulus
+\(p^{3r}\) in each of A183069, A361889, and A361892.
+At \(p=3\) the corresponding guarantee is \(3^{3r-1}\).
+Both bounds gain a further factor \(p^{3v_p(n)}\) when
+\(p\) divides the multiplier \(n\). Table~\ref{tab:moments}
+illustrates the first three named cases and two higher powers.
+
+\begin{table}[htbp]
+ \centering
+ \begin{tabular}{rrrrr}
+ \toprule
+ \(d\) & \(A_d(1)\) & \(A_d(2)\) & \(A_d(3)\) & \(A_d(4)\)\\
+ \midrule
+ 3  & 1 &   3 &      19 &          163\\
+ 5  & 1 &  11 &     415 &       30\,955\\
+ 7  & 1 &  43 &   9\,451 &    6\,031\,627\\
+ 9  & 1 & 171 & 221\,527 & 1\,180\,919\,179\\
+ 11 & 1 & 683 & 5\,302\,243 & 231\,414\,089\,611\\
+ \bottomrule
+ \end{tabular}
+ \caption{Initial values of the normalized odd moments.}
+ \label{tab:moments}
+\end{table}
+
+For the cubic case, the older records A003161 and A003162
+\cite{oeisold} give the unnormalized cube sum and the normalized
+cube sum on all rows of Pascal's triangle. In row \(2N-1\)
+those two quantities are \(S_3(N)\) and \(A_3(N)\),
+respectively. The proof of Theorem~\ref{thm:main} also gives,
+for every odd \(d\),
+\begin{equation}\label{eq:raw}
+ S_d(pM)\equiv S_d(M)
+ \pmod{p^{\lambda_p+3v_p(M)+v_p(C_M)}} .
+\end{equation}
+For \(d\ge3\) this is the numerator estimate in that proof.
+For \(d=1\) it is \eqref{eq:central}. In particular
+\eqref{eq:raw} treats the odd-index cube sum in A003161
+with its additional central valuation.
+
+\begin{corollary}[Odd polynomial weights]\label{cor:oddpoly}
+If \(f\in\Z[X]\) is odd, then
+\[
+ A_f(N)=\frac{1}{C_N}\sum_{k=0}^{N-1} f(D_N(k))
+\]
+is integral and satisfies \eqref{eq:step} in place of \(A_d\).
+Equivalently, the series
+\[
+ G_N(T)=\frac1{C_N}\sum_{k=0}^{N-1}
+       \frac{D_N(k)}{1-D_N(k)^2T}
+\]
+belongs to \(\Z[[T]]\) and
+\(G_{pM}(T)-G_M(T)\in p^{\lambda_p+3v_p(M)}\Z[[T]]\).
+\end{corollary}
+
+\begin{proof}
+An odd polynomial with integral coefficients is an integral
+linear combination of odd powers. Apply Theorem~\ref{thm:main}
+to each power. In the series statement, the coefficient of
+\(T^j\) is \(A_{2j+1}(N)\), so the conclusion follows coefficientwise.
+\end{proof}
+
+\subsection{Sharp examples}
+
+For \(p=3\) and \(p=5\), the constants in the uniform bound
+are attained already at \(d=3\), \(M=1\). In fact
+\[
+ A_3(3)-A_3(1)=19-1=2\cdot3^2,\qquad
+ A_3(5)-A_3(1)=1626-1=13\cdot5^3 .
+\]
+Thus the loss of one power at \(3\) is necessary in a theorem
+uniform in \(d\) and \(M\). The second equality prevents a
+uniform replacement of \(3+3v_p(M)\) by \(4+3v_p(M)\) for
+all \(p\ge5\). At \(p=2\), the same initial cube sum gives
+\(A_3(2)-A_3(1)=2\).
+
+Table~\ref{tab:sharp} also includes indices at which the central
+coefficient is divisible by \(p\). The row \(p=5\), \(M=3\),
+\(d=9\) has \(C_M=10\), and the normalized difference has
+valuation exactly three. Here the numerator difference in \eqref{eq:raw}
+has valuation four, and division uses one factor of \(p\).
+
+\begin{table}[htbp]
+ \centering
+ \begin{tabular}{rrrrrr}
+ \toprule
+ \(p\) & \(M\) & \(d\) & \(v_p(C_M)\) &
+ \(\lambda_p+3v_p(M)\) & \(v_p(A_d(pM)-A_d(M))\)\\
+ \midrule
+ 3 & 1 & 3 & 0 & 2 & 2\\
+ 3 & 2 & 5 & 1 & 2 & 2\\
+ 3 & 3 & 3 & 0 & 5 & 5\\
+ 5 & 1 & 3 & 0 & 3 & 3\\
+ 5 & 3 & 9 & 1 & 3 & 3\\
+ 5 & 5 & 3 & 0 & 6 & 6\\
+ 7 & 6 & 11 & 1 & 3 & 3\\
+ \bottomrule
+ \end{tabular}
+ \caption{Exact valuations at sample indices.}
+ \label{tab:sharp}
+\end{table}
+
+\subsection{Computing a residue at a high level}
+
+Fix \(n,d,p\) as in the theorem and a precision \(p^s\), with
+\(s\ge1\). Define
+\begin{equation}\label{eq:cutoff}
+ r_0=\max\left(0,\left\lceil
+ \frac{s-\lambda_p-3v_p(n)}{3}\right\rceil\right).
+\end{equation}
+For every \(r\ge r_0\), the difference between successive
+terms at levels \(r\) and \(r+1\) is divisible by \(p^s\),
+since \(\lambda_p+3v_p(np^r)\ge s\). Therefore
+\[
+ A_d(np^r)\equiv A_d\bigl(np^{\min(r,r_0)}\bigr)\pmod{p^s}.
+\]
+In particular \(A_d(np^r)\) converges in \(\Z_p\), and
+\eqref{eq:cutoff} gives a sufficient level to compute the
+limit modulo \(p^s\).
+
+At \(N=np^{\min(r,r_0)}\), write \(C_N=p^v u\) with
+\(v=v_p(C_N)\) and \(p\nmid u\). Compute \(S_d(N)\) modulo
+\(p^{s+v}\), by accumulating the individual \(d\)th powers
+modulo that modulus. If \(S_0\) is the least nonnegative
+residue obtained, then \(p^v\mid S_0\) and
+\[
+ A_d(N)\equiv \bigl(S_0/p^v\bigr)\,u^{-1}\pmod{p^s}.
+\]
+Successive binomial coefficients in the row are obtained
+by exact integer multiplication and division before reducing
+the ballot powers. Thus the modular power computation can use
+only the precision needed for the quotient.
+
+For example, take \(p=5\), \(n=3\), \(d=9\), and \(s=8\).
+The cutoff is \(r_0=2\). Calculation at \(N=75\) gives
+\[
+ A_9(3\cdot5^r)\equiv183\,777\pmod{390\,625}
+ \qquad(r\ge 2).
+\]
+The same residue can be obtained from the row at \(N=375\),
+as verified by the accompanying script.
+
+\section{Formal antecedents and reproducibility}
+
+The previously formalized cubic congruence with modulus
+\(p^{3r}\) for \(p\ge5\) appears as the odd-subsequence result
+in the Left to Solve proof for A003162 \cite{lean3}. That proof
+uses a cubic identity of Miana, Ohtsuka and Romero \cite{miana}.
+The prior Lean proofs for A361889 and A361892
+\cite{lean5,lean7} check the corresponding fifth- and
+seventh-power conjectures for \(p\ge5\) at the cited revisions.
+The present proof extends the block argument to arbitrary
+odd \(d\) through the polynomial expansion \eqref{eq:kernel}.
+It treats \(p=3\) through \eqref{eq:normal3} and the bivariate
+difference in Lemma~\ref{lem:ratio}.
+
+The earlier proofs draw on Czajecki's Gaussian-binomial argument
+for A361888 \cite{leaninteg}. They use relative binomial scaling
+from the A003162 development,
+including arithmetic by Epoch Research adapted by Wentao Li
+and Matt Gaiser \cite{lean3}. The pinned revisions record the
+corresponding attributions.
+
+The ancillary file \texttt{anc/verify.py} reproduces
+Tables~\ref{tab:moments} and \ref{tab:sharp}, tests the
+weighted divisibility and the relative binomial estimate
+on small exact cases, and verifies the residue computation
+and sample instances of Theorem~\ref{thm:main}.
+It uses Python's standard library and can be run from the
+unpacked source directory with \texttt{python3 anc/verify.py}.
+
+The Lean project in \texttt{anc/lean/} formalizes Theorem~\ref{thm:main}
+for every positive odd degree, including the case \(p=3\).
+Its \texttt{README.md} gives instructions for checking
+\texttt{BallotOdd.paper\_theorem} with Lean~4.33.1.
+OpenAI Codex assisted with proof development, verification code, and preparation of this manuscript.
+
+\begingroup
+\small
+\raggedright
+\begin{thebibliography}{99}
+
+\bibitem{oeis3}
+OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences},
+\href{https://oeis.org/A183069}{A183069}, including Peter Bala's 2023 conjecture.
+
+\bibitem{oeis5}
+OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences},
+\href{https://oeis.org/A361889}{A361889}, entry and conjecture by Peter Bala.
+
+\bibitem{oeis7}
+OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences},
+\href{https://oeis.org/A361892}{A361892}, entry and conjecture by Peter Bala.
+
+\bibitem{audit}
+\texttt{rbajaj5},
+\href{https://github.com/rbajaj5/a183068-supercongruence/blob/e6955c6a329a713e7ed7b3f1dca165f587131c90/related-results/CatalanBallotPowerSupercongruenceAudit.md}{Catalan ballot-power supercongruence audit},
+computational note, revision \texttt{e6955c6}.
+
+\bibitem{miana}
+P.~J.~Miana, H.~Ohtsuka and N.~Romero,
+\href{https://doi.org/10.1016/j.disc.2017.05.006}{Sums of powers of Catalan triangle numbers},
+\emph{Discrete Math.} \textbf{340} (2017), 2388--2397.
+
+\bibitem{guozeng}
+V.~J.~W.~Guo and J.~Zeng,
+\href{https://doi.org/10.1016/j.jnt.2009.07.005}{Factors of binomial sums from the Catalan triangle},
+\emph{J.~Number Theory} \textbf{130} (2010), 172--186.
+
+\bibitem{guolian}
+V.~J.~W.~Guo and X.~Lian,
+\href{https://arxiv.org/abs/1806.02685}{Proofs of two conjectures on Catalan triangle numbers},
+\emph{J.~Difference Equ. Appl.} \textbf{24} (2018), 1473--1487.
+
+\bibitem{sagan}
+B.~E.~Sagan,
+\href{https://doi.org/10.1016/0001-8708(92)90046-N}{Congruence properties of \(q\)-analogs},
+\emph{Adv. Math.} \textbf{95} (1992), 127--143.
+
+\bibitem{kaz}
+S.~Kazandzidis,
+\href{https://hdml.di.ionio.gr/pdfs/journals/994.pdf}{Congruences on the binomial coefficients},
+\emph{Bull. Soc. Math. Gr\`ece (N.S.)} \textbf{9} (1968), 1--12.
+
+\bibitem{robert}
+A.~Robert and M.~Zuber,
+\href{https://www.numdam.org/item/RSMUP_1995__94__235_0/}{The Kazandzidis supercongruences. A simple proof and an application},
+\emph{Rend. Sem. Mat. Univ. Padova} \textbf{94} (1995), 235--243.
+
+\bibitem{oeisold}
+OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences},
+\href{https://oeis.org/A003161}{A003161} and
+\href{https://oeis.org/A003162}{A003162}.
+
+\bibitem{lean3}
+W.~Li and M.~Gaiser (adaptation for Left to Solve),
+\href{https://github.com/lefttosolve2/open-math-agents/blob/10dfe8d5c83a4931a36cb62040b8ae5460348a73/proofs/oeis-a003162.lean}{Lean proof for OEIS A003162},
+revision \texttt{10dfe8d}.
+
+\bibitem{lean5}
+I.~Mederov,
+\href{https://github.com/lefttosolve2/open-math-agents/blob/ec453d6c49ad116efb557223222ebc7b6e6bae2e/proofs/oeis-a361889.lean}{Lean proof for OEIS A361889},
+Left to Solve PR~\#50874.
+
+\bibitem{lean7}
+I.~Mederov,
+\href{https://github.com/lefttosolve2/open-math-agents/blob/a323fef4f816c13d0dc2f0013b463735ffe6ec30/proofs/oeis-a361892.lean}{Lean proof for OEIS A361892},
+Left to Solve PR~\#51115.
+
+\bibitem{leaninteg}
+T.~Czajecki,
+\href{https://github.com/lefttosolve2/open-math-agents/blob/10dfe8d5c83a4931a36cb62040b8ae5460348a73/proofs/oeis-a361888.lean}{Lean proof for OEIS A361888},
+Left to Solve, revision \texttt{10dfe8d}.
+
+\end{thebibliography}
+\endgroup
+
+\end{document}

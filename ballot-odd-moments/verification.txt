@@ -1,0 +1,52 @@
+mathlib 0df444a360eaa60ab8c11dca51a86af692955474
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Compile BallotBase.lean  sha256 dd4781adacc67697f200bf57111aa14d9b60dd6321cf79d144e1f5002a5762d5
+Compile Ternary.lean  sha256 52293121cf0669b36a4c2835a36040717e76160e96948a495f4030432ad6aff8
+Compile Ratio.lean  sha256 cb91586f2d75d2597cf7c4db0946a2bef5ab02f8cde5072e06f327d79ec10829
+'BallotOdd.ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BallotOdd.central_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+Compile RowMoments.lean  sha256 c64306cce619f331c41f11ff2c632c1b2d38ebb48441d7b944e039bf7d2f77f1
+Compile Multiple.lean  sha256 2a8d8f4f913997a8fd798756ec30bec39c321f4c90ef42a36e5f901a65922f96
+Compile UnitShell.lean  sha256 34e202a22968fdfcf55c078891c1ba49b214836f328e7e3a2ee6a75b105978d8
+Compile ShellSum.lean  sha256 1913f442cadbac801013078b5625832e55774dcbd9f9781a650702d2529548f3
+Compile PowerExpansion.lean  sha256 35f9f7b9b082d5df6653e7d166e7ea048337118fbfa60747d7467f0a51c40268
+Compile Normalize.lean  sha256 225d2ff8db605023076cd0ddfd8a91c7e7049eecce91997e35dbdd916aa2394b
+Compile BallotOddMoments.lean  sha256 67c1c5e17d149701b9ff5d2743ed677b6689e8f9ce35706d4c32bdb5ce97886f
+Kernel replay BallotBase
+Kernel replay Ternary
+Kernel replay Ratio
+Kernel replay RowMoments
+Kernel replay Multiple
+Kernel replay UnitShell
+Kernel replay ShellSum
+Kernel replay PowerExpansion
+Kernel replay Normalize
+Kernel replay BallotOddMoments
+Transitive axiom audit and the sharp example at 3
+BallotOdd.paper_theorem (d : ℕ) (hd : Odd d) :
+  (∀ (N : ℕ),
+      0 < N →
+        ↑(BallotOdd.normalized d N) =
+          ↑(∑ k ∈ Finset.range N, (↑((2 * N - 1).choose k) - if k = 0 then 0 else ↑((2 * N - 1).choose (k - 1))) ^ d) /
+            ↑((2 * N - 1).choose (N - 1))) ∧
+    (∀ (p M : ℕ),
+        Nat.Prime p →
+          Odd p →
+            0 < M →
+              BallotOdd.normalized d (p * M) ≡ BallotOdd.normalized d M [ZMOD
+                ↑p ^ (BallotOdd.lambda p + 3 * padicValNat p M)]) ∧
+      ∀ (p n r : ℕ),
+        Nat.Prime p →
+          Odd p →
+            0 < n →
+              0 < r →
+                BallotOdd.normalized d (n * p ^ r) ≡ BallotOdd.normalized d (n * p ^ (r - 1)) [ZMOD
+                  ↑p ^ (BallotOdd.lambda p + 3 * (r - 1) + 3 * padicValNat p n)]
+BallotOdd.at_three (d M : ℕ) (hd : Odd d) (hM : 0 < M) :
+  BallotOdd.normalized d (3 * M) ≡ BallotOdd.normalized d M [ZMOD 3 ^ (2 + 3 * padicValNat 3 M)]
+'BallotOdd.paper_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BallotOdd.at_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BallotOdd.single_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BallotOdd.tower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BallotOdd.normalized_rat' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS: all ten proof modules recompiled and kernel-replayed; axiom audit passed.

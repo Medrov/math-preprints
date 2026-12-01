@@ -1,0 +1,12 @@
+* text=auto
+*.lean text eol=lf
+*.cpp text eol=lf
+*.tex text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.py text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+*.pdf binary
+NOTICE text eol=lf
+lean-toolchain text eol=lf

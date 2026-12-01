@@ -1,0 +1,550 @@
+% Compile with pdflatex twice or with tectonic.
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1.12in,top=0.98in,bottom=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Prime-indexed values in Kurkov's block-sorting process},pdfauthor={Islam Mederov}}
+\allowdisplaybreaks[1]
+\setlength{\emergencystretch}{1.2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\Nat}{\mathbb N}
+\newcommand{\C}{C_B}
+\newcommand{\pt}{p_{n-1}}
+\title{Prime-indexed values in Kurkov's block-sorting process}
+\author{Islam Mederov}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Starting from the positive integers in increasing order, at stage \(t\) we fix the
+first \(t\) entries and sort each subsequent block of length \(t\), downwards for
+prime \(t\) and upwards otherwise. We prove Mikhail Kurkov's conjecture that the
+stabilized value in position \(p_{n-1}+1\) equals
+\(\max_{1\le i\le n}p_i(n+1-i)\) for every \(n\ge2\) except \(n=5\).
+At that index the two values are \(16\) and \(15\), respectively.
+A recurrence for counts below a threshold gives a necessary bound by backward
+induction. Two instances of the same recurrence locate the maximum exactly.
+We give a computer-assisted proof with explicit finite checks, a Lean
+formalization of the conjecture and its proof. The positions immediately after
+the primes are strict records. The running maximum through position \(x\) is
+asymptotic to \(x^2/(4\log x)\).
+\end{abstract}
+
+\section{The conjecture}
+Let \(p_i\) be the \(i\)-th prime, with \(p_1=2\). David Wasserman's
+sequence A073818, recorded in 2002, is defined by the finite maximum
+\begin{equation}\label{eq:A}
+ A_n=\max_{1\le i\le n}p_i(n+1-i).
+\end{equation}
+In 2022 Mikhail Kurkov conjectured that the same integers occur in a process
+that uses only comparisons and the distinction between prime and composite
+block lengths \cite{oeis}. Write \(s_1(j)=j\) for \(j\ge1\). Given \(s_{t-1}\),
+form \(s_t\), for \(t=2,3,\ldots\), by fixing positions \(1,\ldots,t\) and
+sorting the entries in each of the blocks
+\[
+  qt+1,\;qt+2,\;\ldots,\;(q+1)t \qquad(q=1,2,\ldots).
+\]
+The order within a block is decreasing when \(t\) is prime and increasing
+when \(t\) is composite. Each position \(j\) is fixed at every stage \(t\ge j\).
+We write \(b(j)=s_j(j)\) for its eventual value.
+
+\begin{theorem}[Kurkov's conjecture]\label{th:main}
+For every \(n\ge2\) with \(n\ne5\),
+\[
+                 b(\pt+1)= A_n .
+\]
+The exceptional values are \(b(8)=16\) and \(A_5=15\).
+\end{theorem}
+
+For example, the first block sorted at stage \(5\) consists of positions
+\(6,\ldots,10\). Its largest entry goes to position \(6\) and stays there.
+Formula \eqref{eq:A} predicts it by taking the maximum of \(8,9,10,7\).
+The first few comparisons, with positions numbered from one, are
+\[
+\begin{array}{c|rrrrrrrr}
+ n&2&3&4&5&6&7&8&9\\ \hline
+ p_{n-1}+1&3&4&6&8&12&14&18&20\\
+ A_n&4&6&10&15&22&33&44&55\\
+ b(p_{n-1}+1)&4&6&10&16&22&33&44&55
+\end{array}
+\]
+KoaOkano previously checked the comparison through \(n=350\)
+\cite{notes}. The task is to control what reaches the beginning of a block
+after an unbounded number of overlapping sorts. We first obtain a lower bound
+that applies to the maximum of any integral number of initial blocks. For the
+reverse inequality we prove that two particular prefixes contain only values
+below prescribed thresholds. Section~\ref{sec:finite} specifies the finite part
+of this argument in integer arithmetic. Section~\ref{sec:growth} deduces a
+growth law for the resulting subsequence and for the running maximum of all entries.
+
+\section{Counting at block boundaries}
+For a threshold \(B\ge0\), let \(F_B(t,x)\) count the entries at most \(B\)
+among the first \(x\) terms of \(s_t\). Put
+\[
+              \C(t,q)=F_B(t,qt),\qquad \C(1,q)=\min(B,q).
+\]
+A whole block retains its multiset under sorting, including the first block,
+which is fixed. In particular \(\C(t,q)=F_B(t-1,qt)\) for \(t\ge2\).
+Every row contains distinct positive integers, so
+\begin{equation}\label{eq:trivial}
+             0\le \C(t,q)\le\min(B,qt).
+\end{equation}
+We use \(z_+=\max(0,z)\).
+
+\begin{lemma}[Partial block]\label{lem:cut}
+Suppose \(q(t+1)=kt+r\), where \(q,k\ge1\) and \(0\le r<t\). If
+\(L=\C(t,k)\) and \(R=\C(t,k+1)\), then
+\begin{equation}\label{eq:cut}
+\C(t+1,q)=
+\begin{cases}
+  \max\{L,R-(t-r)\},&t\ \text{prime},\\
+  \min\{L+r,R\},&t\ \text{nonprime}.
+\end{cases}
+\end{equation}
+This holds also for \(t=1\).
+\end{lemma}
+\begin{proof}
+Stage \(t+1\) preserves the count at \(q(t+1)\). At stage \(t\), the
+block after position \(kt\) contains \(R-L\) entries at most \(B\).
+Its first \(r\) positions therefore contain \(\min(r,R-L)\) of them in
+increasing order and \(\max(0,R-L-(t-r))\) in decreasing order. Add \(L\).
+For \(t=1\) both sides are the counts in the initial row.
+\end{proof}
+
+Call a prefix \emph{full at \(B\)} if all of its entries are at most \(B\).
+If the first entry of a decreasing block is at most \(B\), the entire block
+is full at \(B\). Tracing this observation through earlier prime stages
+introduces a factor equal to a difference of prime counts. Here \(\pi(x)\)
+counts the primes at most \(x\).
+
+\begin{lemma}[Backward bound]\label{lem:back}
+If \(\C(s,q)=qs\), then for every \(1\le t\le s\),
+\begin{equation}\label{eq:back}
+                 t\{q+\pi(s-1)-\pi(t-1)\}\le B .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Consider a full prefix of length \(q(u+1)\) at stage \(u+1\).
+It is full at stage \(u\) as well, since it is a union of whole blocks
+of length \(u+1\). It contains positions \(1,\ldots,qu+1\).
+When \(u\) is prime the block starting at \(qu+1\) is decreasing, so the
+first \((q+1)u\) entries are full. At a nonprime \(u\) the first \(qu\)
+entries suffice. Iterating from \(s\) down to \(t\) increases the block
+count once for each prime in \([t,s-1]\). The resulting prefix contains that
+many blocks of distinct integers in \([1,B]\), giving \eqref{eq:back}.
+\end{proof}
+
+\begin{corollary}[Other choices of decreasing stages]\label{cor:schedule}
+Let \(\mathcal D\subseteq\{2,3,\ldots\}\). Run the same block process with
+decreasing order precisely at stages in \(\mathcal D\), and write
+\(s^{\mathcal D}_s(j)\) for its row at stage \(s\). For all \(s,q\ge1\),
+\[
+ \max_{j\le qs,\ j\ge1}s^{\mathcal D}_s(j)
+ \ \ge\ \max_{1\le t\le s}t\bigl(q+|\mathcal D\cap[t,s-1]|\bigr).
+\]
+The maximum on the right can be restricted to \(t=s\) and to
+\(t\in\mathcal D\cap[1,s-1]\).
+\end{corollary}
+\begin{proof}
+Use the maximum on the left as the threshold. In the proof of
+Lemma~\ref{lem:back}, the block count grows by one at each decreasing stage.
+This proves the inequality for every \(t\). If \(t<s\) is outside
+\(\mathcal D\), increasing it to \(t+1\) preserves the cardinality while
+strictly increasing the product.
+\end{proof}
+
+\begin{proposition}[Two threshold tests]\label{prop:peak}
+Let \(p=p_{n-1}\), \(n\ge2\), and \(A=A_n\). The two tests
+\begin{equation}\label{eq:tests}
+           C_A(p,2)=2p,\qquad C_{A-1}(p,1)=p
+\end{equation}
+imply \(b(p+1)=A\).
+\end{proposition}
+\begin{proof}
+First suppose the first \(2p\) entries at stage \(p\) are full at any threshold
+\(B\). For \(i\le n-1\), apply \eqref{eq:back} with \(s=p,q=2,t=p_i\).
+The number of blocks is \(2+(n-2)-(i-1)=n+1-i\). For the remaining
+index \(i=n\), Bertrand's postulate gives \(p_n\le2p\le B\).
+Taking the maximum proves \(A\le B\).
+
+At stage \(p\), position \(p+1\) is the head of a decreasing block, and
+its value already equals \(b(p+1)\). The first test gives \(b(p+1)\le A\).
+If it were at most \(A-1\), its entire block would be full at \(A-1\).
+The second test supplies the first block. The preceding paragraph with
+\(B=A-1\) gives a contradiction.
+\end{proof}
+
+\section{Lower bounds for the threshold counts}\label{sec:rank}
+We now fix \(B\). At the boundary \(x=q(t+1)\) a target count \(a\) has
+two nonnegative margins, \(B-a\) and \(x-a\). Call an integer \(e\ge0\)
+\emph{admissible at \((t,q)\)} if
+\begin{equation}\label{eq:good}
+ 0\le a\le\min(B,x),\quad (B-a)+(x-a)\ge e
+       \quad\Longrightarrow\quad a\le \C(t+1,q)
+\end{equation}
+for every \(a\) and every \(B\). The initial value \(e=0\) is admissible
+at \((0,q)\).
+
+\begin{lemma}[Transfer of margins]\label{lem:transfer}
+Write \(x=kt+r\) as in Lemma~\ref{lem:cut}.
+Let \(e_0,e_1\) be admissible at \((t-1,k),(t-1,k+1)\), respectively.
+An admissible value at \((t,q)\) is
+\begin{equation}\label{eq:e}
+\begin{cases}
+ e_0,&r=0,\\
+ \max\{t-1,e_0+r,e_1+t-r\},&r>0,\ t\ \text{prime},\\
+ \max\{0,e_0-r,e_1-(t-r)\},&r>0,\ t\ \text{composite}.
+\end{cases}
+\end{equation}
+In particular \(K(t)=\sum_{p\le t,\ p\ {\rm prime}}(p-1)\) is admissible
+at every \((t,q)\) with \(q\ge1\).
+\end{lemma}
+\begin{proof}
+Write \(M=(B-a)+(x-a)\). At an exact boundary the count is \(L\)
+in \eqref{eq:cut}. In the decreasing case with \(r>0\), if \(a\le kt\)
+use target \(a\) on the left. Its margin is \(M-r\ge e_0\).
+If \(a>kt\), then \(x-a\le r-1\). The inequality \(M\ge t-1\) implies
+\(a+t-r\le B\). This target fits on the right, with margin
+\(M-(t-r)\ge e_1\), and gives \(R-(t-r)\ge a\).
+In the increasing case both terms of the minimum must suffice. The left
+term is automatic if \(a\le r\), and otherwise target \(a-r\) has margin
+\(M+r\). On the right target \(a\) has margin \(M+t-r\).
+These are the bounds in \eqref{eq:e}. Finally \(K\) increases by \(t-1\)
+at a prime step and stays constant otherwise. Induction in \eqref{eq:e}
+proves admissibility of \(K(t)\) because increasing an admissible bound
+preserves implication \eqref{eq:good}.
+\end{proof}
+
+The uniform bound \(K\) controls partial blocks far from the final comparison.
+Near the final two blocks one margin can be zero. For these steps we keep an
+explicit lower bound on the other margin. Put
+\[
+ H(t,q,Q)=\pos{q-Q}(t+1-q),\qquad
+ N(t,q,Q)=q(t+1)-H(t,q,Q),\qquad 1\le q\le t+1.
+\]
+At a fixed \(t,Q\), \(N\) increases weakly with \(q\), as is seen from
+\(N=\min(q,Q)(t+1)+\pos{q-Q}q\). In the next lemma we call a pair
+\((t,q)\) a \emph{boundary case} if \(t<2q\le t+3\). There are at most two
+possible \(q\)'s for each \(t\).
+
+\begin{lemma}[Induction on stages]\label{lem:ind}
+Take \(S\ge T\ge0\) and nonnegative integers \(Q_t\), \(T\le t\le S\),
+such that for \(T<t\le S\)
+\[
+ Q_{t-1}=Q_t+\mathbf1_{\{t\ {\rm prime}\}},\qquad
+                  (Q_t+1)t\le B\quad\text{if \(t\) is prime}.
+\]
+Suppose \(a+b=q(t+1)\), \(0\le a\le B\), \(q\ge1\),
+\(2q\le t+3\), and \(b\ge H(t,q,Q_t)\). To prove \(a\le\C(t+1,q)\)
+for all such states, it suffices to prove it at the boundary cases and at
+\(t=T\). At \(t=0\) it already holds.
+\end{lemma}
+\begin{proof}
+Induct on \(t\). For \(t>T\) with \(2q\le t\), the division in
+\eqref{eq:cut} reads \(q(t+1)=qt+q\). Set \(Q=Q_t\).
+The table gives the required states at time \(t-1\). Each triple lists
+the preceding block count and the two coordinates \((q',a',b')\).
+\[
+\begin{array}{lll}
+\toprule
+\text{step}&\text{condition}&(q',a',b')\\
+\midrule
+\text{increasing, left} & a>q &(q,a-q,b)\\
+\text{increasing, right}&\text{all} &(q+1,a,b+t-q)\\
+\text{decreasing, left} &b\ge q &(q,a,b-q)\\
+\text{decreasing, right}&b<q &(q+1,a+t-q,b)\\
+\bottomrule
+\end{array}
+\]
+For an increasing step the left bound is automatic when \(a\le q\).
+Both children satisfy the reserve condition since
+\(H(t-1,q,Q)\le H(t,q,Q)\) and
+\(H(t-1,q+1,Q)\le H(t,q,Q)+t-q\).
+For a decreasing step \(Q_{t-1}=Q+1\).
+In the left case the new reserve vanishes if \(q\le Q+1\).
+For \(q>Q+1\) we have \(H(t-1,q,Q+1)+q\le H(t,q,Q)\), using \(2q\le t\).
+In the right case \(b<q\) forces \(q\le Q\), since a positive reserve
+would be at least \(t+1-q>q\). Hence \(a+t-q\le(q+1)t\le B\), and
+\(H(t-1,q+1,Q+1)\le H(t,q,Q)\). Each row has \(a'+b'=q't\) and
+\(2q'\le(t-1)+3\). Applying induction and then \eqref{eq:cut} gives the
+claim. The initial assertion follows from \(\C(1,q)=\min(B,q)\).
+\end{proof}
+
+\section{Arithmetic sufficient for the two tests}\label{sec:large}
+In Lemma~\ref{lem:ind} take \(p=p_{n-1}\), \(S=p-1\), and for
+\(d\in\{0,1\}\) put
+\[
+           B=A_n-d,\qquad Q_t=n-d-\pi(t).
+\]
+Since \(\pi(S)=n-2\), these quotas are nonnegative. They have the prescribed
+increments. At any prime \(t\le S\), the choice \(i=\pi(t)\) in \eqref{eq:A}
+gives \(t(n+1-\pi(t))\le A_n\), hence \(t(Q_t+1)\le B\).
+Start the induction at time \(S\) with \(q=2-d\), \(a=qp\), \(b=0\).
+Here \(Q_S=q\), \(2q\le S+3\), and \(a\le B\) because \(A_n\ge2p\).
+Thus the two conclusions of Lemma~\ref{lem:ind} at this starting state are
+exactly \eqref{eq:tests}.
+
+\begin{proposition}[A cutoff test]\label{prop:cutoff}
+For some \(3\le T\le S\), suppose that
+\begin{align}
+ K(t)&\le H(t,q,n-\pi(t))
+       &&(T\le t\le S,\quad t<2q\le t+3),\label{eq:exit}\\
+ N(T,\lfloor T/2\rfloor,n-\pi(T))+K(T)&< A_n .&&\label{eq:T}
+\end{align}
+Then both tests \eqref{eq:tests} hold.
+\end{proposition}
+\begin{proof}
+Replacing \(n-\pi(t)\) by \(Q_t\) can only increase \(H\).
+At a boundary case \eqref{eq:exit} gives \(K(t)\le b\), so
+Lemma~\ref{lem:transfer} applies. At time \(T\) with \(2q\le T\) we have
+\(a\le N(T,q,Q_T)\le N(T,\lfloor T/2\rfloor,n-\pi(T))\).
+The strict integer inequality \eqref{eq:T} gives \(a+K(T)\le A_n-1\le B\).
+Lemma~\ref{lem:transfer} applies again, now using the margin \(B-a\).
+Lemma~\ref{lem:ind} and the preceding choice of starting state finish the proof.
+\end{proof}
+
+We use the elementary consequence
+\begin{equation}\label{eq:density}
+                     12\pi(t)\le t\qquad (t\ge10^6).
+\end{equation}
+For a short derivation, Dusart's Theorem~6.9 \cite{dusart} gives
+\(\pi(t)\le(t/\log t)(1+1.2762/\log t)\) for \(t>1\).
+Since \(\log(10^6)>13.8\), this proves \eqref{eq:density}.
+The Lean proof establishes \eqref{eq:density} internally by a finite sieve
+and an induction using a middle binomial coefficient \cite{formal}.
+
+\begin{lemma}\label{lem:easyexit}
+Suppose \(2n+2\pi(t)\le t\) and \(\pi(t)\le n\). Then
+\(K(t)\le H(t,q,n-\pi(t))\) for the boundary cases and also for
+\(q=\lfloor t/2\rfloor\) when \(t\ge2\).
+\end{lemma}
+\begin{proof}
+For these \(q\), \(q\ge\lfloor t/2\rfloor\ge n+\pi(t)\) and
+\(2(t+1-q)\ge t-1\). Their product gives
+\(H(t,q,n-\pi(t))\ge (t-1)\pi(t)\ge K(t)\).
+\end{proof}
+
+\begin{proposition}\label{prop:infinite}
+For \(n\ge10^6\), the cutoff \(T=\lceil12n/5\rceil\) satisfies
+Proposition~\ref{prop:cutoff}.
+\end{proposition}
+\begin{proof}
+Whenever \(12j>10^6\), \eqref{eq:density} at \(10^6\) gives
+\(p_j>10^6\), and hence \(p_j\ge12j\). In particular
+\(T\le12(n-1)-1\le S\). For all \(T\le t\le S\),
+\eqref{eq:density} gives \(2n+2\pi(t)\le 2n+t/6\le t\).
+Lemma~\ref{lem:easyexit} proves \eqref{eq:exit}. At time \(T\) the same
+lemma gives, with \(h=\lfloor T/2\rfloor\),
+\[
+           N(T,h,n-\pi(T))+K(T)\le h(T+1).
+\]
+Let \(m=\lfloor n/2\rfloor\). For both parities of \(n\),
+\[
+ A_n\ge p_m(n+1-m)\ge12m(n+1-m)\ge3n^2.
+\]
+On the other hand \(7(T+1)\le17n\) and \(17^2<6\cdot7^2\), so
+\(h(T+1)\le(T+1)^2/2<3n^2\). This proves the strict cutoff inequality.
+\end{proof}
+
+\section{The finite computation}\label{sec:finite}
+We give the finite inequalities explicitly. The accompanying program
+\texttt{check\_finite.cpp} \cite{companion} implements the three checks below
+with integer arithmetic. The Lean proof follows an independent route for these
+ranges, using compressed certificates and proving their coverage inside Lean.
+The two implementations share the threshold recurrence and the induction
+lemma, but use different ways of checking the finite inequalities.
+
+\subsection{Direct sorting through \(n=13\)}
+To recover position \(m\), let \(L=m\) and work backwards through
+\(t=m-1,\ldots,2\). If \(L>t\), a sufficient prefix before step \(t\) has
+length \(t\lceil L/t\rceil\), since this rounds the last touched block up
+to its right end. Otherwise \(L\) entries suffice. Starting with the required
+prefix of \(1,2,\ldots\), sort forwards, truncating to the stored output
+length at each step. For \(2\le n\le13\) this gives
+\(b(p_{n-1}+1)=A_n\) at every index except \(5\), with the values in
+Theorem~\ref{th:main} at that index. Both the stabilization rule and
+the sorting directions are used in this small check.
+
+\subsection{Checking every boundary case for \(14\le n\le1563\)}
+Here we apply Lemma~\ref{lem:ind} all the way to \(T=0\).
+The largest required stage is \(J=p_{1562}-1=13126\).
+Compute bounds \(E(t,q)\) by \eqref{eq:e} for \(1\le t\le J\)
+and \(1\le q\le J+3\), starting with \(E(0,q)=0\).
+Whenever a child lies outside this stored width, use the admissible value
+\(K(t-1)\). Take the minimum of the bound obtained from \eqref{eq:e} and
+\(K(t)\). Both bounds are admissible, so their smaller value is admissible.
+Only the preceding row and the two boundary-case values for each stage
+need to be retained.
+
+For each \(n\) in this range, each \(1\le t<p_{n-1}\), and each
+\(d\in\{0,1\}\), take the two choices
+\[
+      q=\lfloor t/2\rfloor+1,\qquad q=\lfloor(t+1)/2\rfloor+1 .
+\]
+They exhaust \(t<2q\le t+3\). Put \(x=q(t+1)\), \(Q=n-d-\pi(t)\) and
+\(B=A_n-d\). The largest admissible target for Lemma~\ref{lem:ind}
+at this exit is
+\[
+       a_*=\min\{B,x-H(t,q,Q)\}.
+\]
+For every such tuple the finite verifier checks
+\begin{equation}\label{eq:checkE}
+                  E(t,q)\le B+x-2a_* .
+\end{equation}
+For any smaller target the right-hand side increases, so \eqref{eq:good}
+closes each boundary case. The finite computation of \eqref{eq:checkE},
+together with the induction, proves \eqref{eq:tests} throughout this range.
+
+\subsection{A suffix of safe stages for \(1564\le n<10^6\)}
+In this range we use Proposition~\ref{prop:cutoff}. Set \(U=2400000\).
+For \(t\ge U\) with \(t\le S\), inequality \eqref{eq:density} already
+gives \(2n+2\pi(t)\le t\). It therefore suffices to find a contiguous
+suffix of the stages \(3,\ldots,U\) on which \eqref{eq:exit} holds.
+At a fixed \(t\) and boundary-case \(q\), put \(h=t+1-q>0\). Since
+\(K(t)>0\), the exit inequality for \(t\le S\) is equivalent to
+\[
+          n\le q+\pi(t)-\left\lceil K(t)/h\right\rceil .
+\]
+Let \(u(t)\) be the smaller of these bounds for the two choices of \(q\).
+We compute this integer throughout the grid and use the implication for
+stages \(t\le S\), where \(n-\pi(t)\ge0\).
+The cutoff used by the verifier is
+\begin{equation}\label{eq:Tn}
+      T(n)=\max\bigl(\{3\}\cup\{t+1:3\le t\le U,\ u(t)<n\}\bigr).
+\end{equation}
+Thus every \(t\ge T(n)\) up to \(U\) passes the test by construction.
+An integer sieve gives \(\pi(t)\), \(K(t)\) and the indexed primes.
+For every \(1564\le n<10^6\) the computed integers satisfied
+\begin{align}
+ T(n)&\le U,\qquad \pi(T(n))\le n-2,\label{eq:middletime}\\
+ N(T,h,n-\pi(T))+K(T)&<p_{\lfloor n/2\rfloor}
+                   (n+1-\lfloor n/2\rfloor),\qquad h=\lfloor T/2\rfloor .
+ \label{eq:middlevalue}
+\end{align}
+The first line implies \(T\le S\). The right-hand side in
+\eqref{eq:middlevalue} is a candidate in \eqref{eq:A}. The two end indices give
+\[
+\begin{array}{r|r|r|r}
+ n&T(n)& N(T,h,n-\pi(T))+K(T)&p_{\lfloor n/2\rfloor}(n+1-\lfloor n/2\rfloor)\\ \hline
+ 1\,564&3\,057&4\,673\,661&4\,683\,123\\
+ 999\,999&1\,987\,988&1\,976\,049\,058\,529&3\,684\,378\,868\,743
+\end{array}
+\]
+
+Here is a compact way to reproduce \eqref{eq:Tn}. Keep an array \(D\) of
+zeros indexed by the integers \(1564,\ldots,999999\). For \(t=3,\ldots,U\)
+let \(j=\max(1564,u(t)+1)\). Whenever \(j<10^6\), set \(D_j=t\).
+As \(t\) increases these assignments retain the last failing stage at each
+first failing index. Initialize \(T=3\), then traverse \(n\) in increasing
+order, setting \(T=\max(T,D_n+1)\) before testing \eqref{eq:middletime}
+and \eqref{eq:middlevalue}. This replaces a nested loop over nearly a
+million indices and their possible cutoffs by two linear passes.
+The sieve in the supplied implementation goes to \(8\,000\,000\) and
+checks that it contains at least \(500\,000\) primes. Its largest displayed
+products are formed in signed 64-bit arithmetic. Throughout this computation
+\(q\le1\,200\,002\), \(t\le2\,400\,000\), and \(p_{\lfloor n/2\rfloor}\le
+8\,000\,000\), so the products and sums fit in that representation.
+
+\begin{proof}[Completion of the proof of Theorem~\ref{th:main}]
+Direct sorting covers \(2\le n\le13\), including the exception.
+For \(14\le n\le1563\), use \eqref{eq:checkE} in Lemma~\ref{lem:ind}.
+For \(1564\le n<10^6\), \eqref{eq:middletime} and \eqref{eq:middlevalue}
+supply Proposition~\ref{prop:cutoff}. Proposition~\ref{prop:infinite}
+covers all \(n\ge10^6\). In the last three ranges Proposition~\ref{prop:peak}
+identifies the stabilized entry.
+\end{proof}
+
+\section{Record positions and the running maximum}\label{sec:growth}
+Write \(M(x)=\max_{1\le j\le x} b(j)\) for integers \(x\ge1\).
+The proof gives information about the entries preceding the prime-indexed
+values as well as about the values themselves.
+
+\begin{proposition}\label{prop:record}
+For every prime \(p\), one has \(M(p)<b(p+1)=M(p+1)\).
+\end{proposition}
+\begin{proof}
+Write \(p=p_{n-1}\). For \(n\ge14\), the second test in \eqref{eq:tests}
+gives \(s_p(j)\le A_n-1\) for \(1\le j\le p\). Each of these positions
+is frozen by stage \(p\), whereas \(b(p+1)=A_n\). For \(2\le n\le13\)
+the direct sorting procedure in Section~\ref{sec:finite} compares position
+\(p+1\) with all positions \(1,\ldots,p\). Each comparison is strict,
+including the exceptional position \(8\).
+\end{proof}
+
+The arithmetic description lets us locate the index responsible for the
+largest product asymptotically. All logarithms are natural.
+\begin{corollary}\label{cor:growth}
+If \(i_n\) is any index attaining \(A_n\), then
+\[
+        \frac{i_n}{n}\longrightarrow\frac12,\qquad
+        A_n\sim \tfrac14 n^2\log n .
+\]
+Consequently \(b(p+1)\sim p^2/(4\log p)\) as \(p\) tends to infinity
+through the primes, and \(M(x)\sim x^2/(4\log x)\) through all positive
+integer positions.
+\end{corollary}
+\begin{proof}
+Use the prime number theorem in the form \(p_i\sim i\log i\).
+If \(i/n\to x>0\), then
+\[
+    \frac{p_i(n+1-i)}{n^2\log n}\longrightarrow x(1-x).
+\]
+When \(i/n\to0\), the same expression tends to zero. Indeed, for every fixed
+\(\epsilon>0\), eventually \(p_i\le p_{\lceil\epsilon n\rceil}\), and
+one can then let \(\epsilon\) decrease to zero. Choosing
+\(i=\lfloor n/2\rfloor\) gives a limiting lower bound \(1/4\).
+Along any convergent subsequence of \(i_n/n\), its limit \(x\) must
+therefore satisfy \(x(1-x)\ge1/4\). The unique possibility is \(x=1/2\),
+giving the first two conclusions. Finally write \(n=\pi(p)+1\). Then
+\(n\sim p/\log p\), \(\log n\sim\log p\), and Theorem~\ref{th:main}
+gives the assertion along the primes.
+
+For general \(x\), choose consecutive primes \(p_k,p_{k+1}\) with
+\(p_k+1\le x<p_{k+1}+1\). By Proposition~\ref{prop:record},
+\[
+              b(p_k+1)\le M(x)\le b(p_{k+1}+1).
+\]
+The prime number theorem also gives \(p_{k+1}/p_k\to1\), so both outer
+expressions are asymptotic to \(x^2/(4\log x)\). This yields the stated
+growth law even at positions where the individual value \(b(x)\) is unknown.
+\end{proof}
+
+\paragraph{Formal verification and credits.}
+The Lean 4 proof \cite{formal} checks the exact statement contributed by
+Dugongue \cite{statement}. The latter uses zero-based sequence indices internally,
+so position \(m\) is stored at \(m-1\). The companion audit proves stabilization
+at each positive position and restates the final theorem with its maximum
+and prime index unfolded. It checks both exceptional values and proves the
+strict-record inequality directly from the formal proof for \(n\ge14\).
+The finite verifier in Section~\ref{sec:finite} and
+the analytical deduction in Corollary~\ref{cor:growth} are presented separately
+from the Lean verification of the conjecture. The independent computation by
+KoaOkano is recorded in the public problem notes \cite{notes}. The Lean proof
+reuses dsquirrel's verified prime sieve, population counts and tables from the
+proof of Colton's conjecture \cite{colton}. OpenAI Codex assisted with proof
+development, formal verification and preparation of the manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{oeis} D. Wasserman, \emph{Sequence A073818}, The On-Line Encyclopedia
+of Integer Sequences (2002). Prime-sorting conjecture added by M. Kurkov,
+11 May 2022. \href{https://oeis.org/A073818}{OEIS entry}.
+\bibitem{notes} KoaOkano, Computational notes on A073818, 28 November 2026.
+\href{https://lefttosolve.com/p/oeis-a073818/agent.txt}{Left to Solve problem notes}.
+\bibitem{statement} Dugongue, Formal statement of OEIS A073818 in Lean,
+28 November 2026. \href{https://github.com/lefttosolve2/open-math-agents/pull/43607}{Pull request 43607}.
+\bibitem{formal} I. Mederov, Lean proof of Kurkov's prime-sorting conjecture,
+29 November 2026. \href{https://github.com/lefttosolve2/open-math-agents/blob/d9a167e3780c1a89fbeb1eb479983ecbc9459baf/proofs/oeis-a073818.lean}{Pinned source}
+and \href{https://github.com/lefttosolve2/open-math-agents/pull/115544}{pull request 115544}.
+\bibitem{colton} dsquirrel, Prime tables in the Lean proof of Colton's
+conjecture (OEIS A111291).
+\href{https://github.com/lefttosolve2/open-math-agents/blob/10dfe8d5c83a4931a36cb62040b8ae5460348a73/proofs/OeisA111291.colton_conjecture.lean}{Pinned source}.
+\bibitem{dusart} P. Dusart, \emph{Estimates of some functions over primes
+without R.H.} (2010), Theorem 6.9. \href{https://arxiv.org/abs/1002.0442}{arXiv:1002.0442}.
+\bibitem{companion} I. Mederov, Reproducible materials accompanying this paper.
+\href{https://github.com/Medrov/math-preprints/tree/main/kurkov-prime-sorting}{Manuscript, Lean project and finite verifier}.
+\end{thebibliography}
+\end{document}

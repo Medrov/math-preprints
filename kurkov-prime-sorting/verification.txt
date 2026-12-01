@@ -1,0 +1,30 @@
+Reproduced 2026-12-01
+Upstream proof commit d9a167e3780c1a89fbeb1eb479983ecbc9459baf
+Mathlib 0df444a360eaa60ab8c11dca51a86af692955474
+SHA-256
+02a8675608f45bd58107728a3ffaf86b1ed1331e95a364c0720deb71a33abb77  KurkovProof.lean
+dc8ee9f04f65990876c01fbfd33b29ca781e9931fc1c5366ce5af6d6064108d1  OMAStatements/S_oeis_a073818.lean
+deb628bb74f53c06fbe0639bad9644d4cbfd03351f1b3a5bf435b463732efe48  StatementAudit.lean
+9aca8ace0189e30c96f1ef059f0d0e6543a17d6e4c181e87d1027cc16d87095d  verify.py
+
+Lean verification
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Kernel replay passed: KurkovProof
+Kernel replay passed: StatementAudit
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KurkovAudit.paper_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KurkovAudit.stabilized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KurkovAudit.valid_block_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KurkovAudit.endpoint_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KurkovAudit.exception_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KurkovAudit.strict_record' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS: submitted proof, statement audit, 7 transitive axiom checks.
+
+Independent integer verifier
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+6e565732a1b1304326815f9aea0a074ad4c7cda6848bbd242643b0f480119f53  check_finite.cpp
+2..13: direct sorting and strict records; a(5)=15, b(8)=16
+14..1563: both cutoffs at every wide exit through t=13126
+n=1564, T=3057, N+K=4673661, middle=4683123
+n=999999, T=1987988, N+K=1976049058529, middle=3684378868743
+1564..999999: cutoff and both wide exits covered
