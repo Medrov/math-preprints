@@ -3,7 +3,7 @@
 \usepackage[letterpaper,hmargin=1.12in,top=0.98in,bottom=1.02in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,array}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Prime-indexed values in Kurkov's block-sorting process},pdfauthor={Islam Mederov}}
+\hypersetup{pdftitle={Iterated block sorting and a maximum over primes},pdfauthor={Islam Mederov}}
 \allowdisplaybreaks[1]
 \setlength{\emergencystretch}{1.2em}
 \newtheorem{theorem}{Theorem}[section]
@@ -14,35 +14,52 @@
 \newcommand{\Nat}{\mathbb N}
 \newcommand{\C}{C_B}
 \newcommand{\pt}{p_{n-1}}
-\title{Prime-indexed values in Kurkov's block-sorting process}
+\title{Iterated block sorting and a maximum over primes}
 \author{Islam Mederov}
 \date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-Starting from the positive integers in increasing order, at stage \(t\) we fix the
-first \(t\) entries and sort each subsequent block of length \(t\), downwards for
-prime \(t\) and upwards otherwise. We prove Mikhail Kurkov's conjecture that the
-stabilized value in position \(p_{n-1}+1\) equals
-\(\max_{1\le i\le n}p_i(n+1-i)\) for every \(n\ge2\) except \(n=5\).
-At that index the two values are \(16\) and \(15\), respectively.
-A recurrence for counts below a threshold gives a necessary bound by backward
-induction. Two instances of the same recurrence locate the maximum exactly.
-We give a computer-assisted proof with explicit finite checks, a Lean
-formalization of the conjecture and its proof. The positions immediately after
-the primes are strict records. The running maximum through position \(x\) is
-asymptotic to \(x^2/(4\log x)\).
+We start with the positive integers in increasing order. At stage \(t\ge2\)
+we fix the first \(t\) entries and sort each remaining block of length \(t\)
+in decreasing order if \(t\) is prime and in increasing order otherwise.
+Let \(b(j)\) be the eventual value at position \(j\), and let \(p_i\) be the \(i\)-th prime.
+We prove Mikhail Kurkov's conjecture that
+\(b(p_{n-1}+1)=\max_{1\le i\le n}p_i(n+1-i)\) for every \(n\ge2\) except
+\(n=5\), when \(b(8)=16\) and the maximum is \(15\).
+David Wasserman used this same maximum to give a lower bound in the problem
+of Erd\H{o}s, Freud and Hegyv\'ari on least common multiples of adjacent
+terms in a permutation. We prove the sorting identity by counting entries
+at most a given threshold and checking a finite range of indices. We also formalize
+the identity in Lean. Each \(b(p+1)\) with \(p\) prime is a strict record, and the
+running maximum through position \(x\) is asymptotic to \(x^2/(4\log x)\).
 \end{abstract}
 
-\section{The conjecture}
-Let \(p_i\) be the \(i\)-th prime, with \(p_1=2\). David Wasserman's
-sequence A073818, recorded in 2002, is defined by the finite maximum
+\section{Introduction}
+Let \(p_i\) be the \(i\)-th prime, with \(p_1=2\). In 2002 David Wasserman
+recorded the sequence A073818 in the On-Line Encyclopedia of Integer
+Sequences~\cite{oeis}. Its \(n\)-th term is
 \begin{equation}\label{eq:A}
  A_n=\max_{1\le i\le n}p_i(n+1-i).
 \end{equation}
-In 2022 Mikhail Kurkov conjectured that the same integers occur in a process
-that uses only comparisons and the distinction between prime and composite
-block lengths \cite{oeis}. Write \(s_1(j)=j\) for \(j\ge1\). Given \(s_{t-1}\),
+This maximum appears in a problem studied by Erd\H{o}s, Freud and Hegyv\'ari.
+Among all permutations \(\sigma\) of \(1,\ldots,N\), how small can the
+largest least common multiple of two neighboring entries be? For \(N\ge2\)
+write this minimum as
+\[
+ L(N)=\min_{\sigma\in S_N}\max_{1\le j<N}
+             \operatorname{lcm}\bigl(\sigma(j),\sigma(j+1)\bigr).
+\]
+In 1983 they proved that \(L(N)\sim N^2/(4\log N)\)~\cite[Theorem~1]{efh}.
+Writing \(\pi(N)\) for the number of primes at most \(N\), Wasserman
+observed that \(L(N)\ge A_{\pi(N)}\) for \(N\ge4\), with equality for
+\(19\le N\le70\)~\cite{wasserman-bound}.
+
+Mikhail Kurkov conjectured that the same numbers \(A_n\) occur at positions
+one past a prime in an iterated block sort. He specified both the sorting
+rule and the exceptional index in his
+\href{https://oeis.org/history?seq=A073818&start=9}{OEIS comment of 11 May 2022}~\cite{kurkov}.
+Write \(s_1(j)=j\) for \(j\ge1\). Given \(s_{t-1}\),
 form \(s_t\), for \(t=2,3,\ldots\), by fixing positions \(1,\ldots,t\) and
 sorting the entries in each of the blocks
 \[
@@ -72,14 +89,20 @@ The first few comparisons, with positions numbered from one, are
  b(p_{n-1}+1)&4&6&10&16&22&33&44&55
 \end{array}
 \]
+For \(N\ge4\), put \(k=\pi(N)\). Whenever \(k\ne5\), Theorem~\ref{th:main}
+identifies Wasserman's lower bound \(A_k\) for \(L(N)\) with the stabilized
+entry \(b(p_{k-1}+1)\). For instance, \(k=8\) when \(N=19\), and the bound
+is sharp. Here \(A_8=11\cdot4=44\), so \(L(19)=b(18)=44\).
+
 KoaOkano previously checked the comparison through \(n=350\)
-\cite{notes}. The task is to control what reaches the beginning of a block
-after an unbounded number of overlapping sorts. We first obtain a lower bound
+\cite{notes}. As \(n\) grows, the value at position \(p_{n-1}+1\) depends on
+earlier sorts with different block boundaries. We first obtain a lower bound
 that applies to the maximum of any integral number of initial blocks. For the
 reverse inequality we prove that two particular prefixes contain only values
 below prescribed thresholds. Section~\ref{sec:finite} specifies the finite part
-of this argument in integer arithmetic. Section~\ref{sec:growth} deduces a
-growth law for the resulting subsequence and for the running maximum of all entries.
+of this argument in integer arithmetic. Corollary~\ref{cor:growth} shows that
+the running maximum of the first \(N\) stabilized entries has the same
+asymptotic growth \(N^2/(4\log N)\) as \(L(N)\).
 
 \section{Counting at block boundaries}
 For a threshold \(B\ge0\), let \(F_B(t,x)\) count the entries at most \(B\)
@@ -358,7 +381,7 @@ ranges, using compressed certificates and proving their coverage inside Lean.
 The two implementations share the threshold recurrence and the induction
 lemma, but use different ways of checking the finite inequalities.
 
-\subsection{Direct sorting through \(n=13\)}
+\subsection{Direct sorting through \texorpdfstring{\(n=13\)}{n = 13}}
 To recover position \(m\), let \(L=m\) and work backwards through
 \(t=m-1,\ldots,2\). If \(L>t\), a sufficient prefix before step \(t\) has
 length \(t\lceil L/t\rceil\), since this rounds the last touched block up
@@ -369,7 +392,7 @@ length at each step. For \(2\le n\le13\) this gives
 Theorem~\ref{th:main} at that index. Both the stabilization rule and
 the sorting directions are used in this small check.
 
-\subsection{Checking every boundary case for \(14\le n\le1563\)}
+\subsection{Checking every boundary case for \texorpdfstring{\(14\le n\le1563\)}{n from 14 to 1563}}
 Here we apply Lemma~\ref{lem:ind} all the way to \(T=0\).
 The largest required stage is \(J=p_{1562}-1=13126\).
 Compute bounds \(E(t,q)\) by \eqref{eq:e} for \(1\le t\le J\)
@@ -399,7 +422,7 @@ For any smaller target the right-hand side increases, so \eqref{eq:good}
 closes each boundary case. The finite computation of \eqref{eq:checkE},
 together with the induction, proves \eqref{eq:tests} throughout this range.
 
-\subsection{A suffix of safe stages for \(1564\le n<10^6\)}
+\subsection{A suffix of safe stages for \texorpdfstring{\(1564\le n<10^6\)}{n from 1564 to 999999}}
 In this range we use Proposition~\ref{prop:cutoff}. Set \(U=2400000\).
 For \(t\ge U\) with \(t\le S\), inequality \eqref{eq:density} already
 gives \(2n+2\pi(t)\le t\). It therefore suffices to find a contiguous
@@ -460,8 +483,7 @@ identifies the stabilized entry.
 
 \section{Record positions and the running maximum}\label{sec:growth}
 Write \(M(x)=\max_{1\le j\le x} b(j)\) for integers \(x\ge1\).
-The proof gives information about the entries preceding the prime-indexed
-values as well as about the values themselves.
+For each prime \(p\), the proof also bounds every entry preceding \(b(p+1)\).
 
 \begin{proposition}\label{prop:record}
 For every prime \(p\), one has \(M(p)<b(p+1)=M(p+1)\).
@@ -528,10 +550,20 @@ reuses dsquirrel's verified prime sieve, population counts and tables from the
 proof of Colton's conjecture \cite{colton}. OpenAI Codex assisted with proof
 development, formal verification and preparation of the manuscript.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \bibitem{oeis} D. Wasserman, \emph{Sequence A073818}, The On-Line Encyclopedia
-of Integer Sequences (2002). Prime-sorting conjecture added by M. Kurkov,
-11 May 2022. \href{https://oeis.org/A073818}{OEIS entry}.
+of Integer Sequences, 13 August 2002. \href{https://oeis.org/A073818}{OEIS entry}.
+\bibitem{efh} P. Erd\H{o}s, R. Freud and N. Hegyv\'ari,
+\emph{Arithmetical properties of permutations of integers},
+Acta Mathematica Hungarica \textbf{41} (1983), 169--176.
+\href{https://users.renyi.hu/~p_erdos/1983-02.pdf}{Author's copy}.
+\bibitem{wasserman-bound} D. Wasserman, Comment on sequence A064764,
+The On-Line Encyclopedia of Integer Sequences, 17 August 2002.
+\href{https://oeis.org/A064764}{OEIS entry}.
+\bibitem{kurkov} M. Kurkov, Comment on sequence A073818,
+The On-Line Encyclopedia of Integer Sequences, 11 May 2022.
+\href{https://oeis.org/history?seq=A073818&start=9}{Original comment, revision 8}.
+\href{https://github.com/oeis/oeisdata/blob/1ebf49cffb4038214cb8afb0d86c310c9aad7dcb/seq/A073/A073818.seq\#L7}{Archived text}.
 \bibitem{notes} KoaOkano, Computational notes on A073818, 28 November 2026.
 \href{https://lefttosolve.com/p/oeis-a073818/agent.txt}{Left to Solve problem notes}.
 \bibitem{statement} Dugongue, Formal statement of OEIS A073818 in Lean,

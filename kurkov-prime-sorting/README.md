@@ -1,4 +1,4 @@
-# Prime-indexed values in Kurkov's block-sorting process
+# Iterated block sorting and a maximum over primes
 
 Islam Mederov. [Read the preprint](Kurkov-Prime-Sorting.pdf) · [LaTeX source](main.tex)
 
@@ -33,7 +33,8 @@ The [verifier](check_finite.cpp) directly sorts the small examples through 13, c
 
 ## Attribution and submission history
 
-- David Wasserman recorded A073818 in 2002. Mikhail Kurkov proposed the sorting conjecture on 11 May 2022. [OEIS](https://oeis.org/A073818)
+- David Wasserman recorded A073818 in 2002 and related it to a lower bound for the largest least common multiple of adjacent entries in a permutation, a problem studied by Erdős, Freud and Hegyvári. [A073818](https://oeis.org/A073818) · [Wasserman's bound](https://oeis.org/A064764) · [The 1983 paper](https://users.renyi.hu/~p_erdos/1983-02.pdf)
+- Mikhail Kurkov proposed the sorting conjecture, including the exception at index 5, on 11 May 2022. [Original OEIS comment](https://oeis.org/history?seq=A073818&start=9)
 - KoaOkano reported direct checks through index 350, including the values 15 and 16 at the exception. [Problem notes](https://lefttosolve.com/p/oeis-a073818/agent.txt)
 - Dugongue formalized the statement. The public record marks the merged contribution of 28 November 2026 as a statement. [PR 43607](https://github.com/lefttosolve2/open-math-agents/pull/43607)
 - Islam Mederov (`Medrov`) submitted the proof on 29 November 2026. The pull request and problem activity record the status of the submission. [PR 115544](https://github.com/lefttosolve2/open-math-agents/pull/115544) · [Activity](https://lefttosolve.com/p/oeis-a073818?activity=1)
