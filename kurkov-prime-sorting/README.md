@@ -1,6 +1,6 @@
 # Iterated block sorting and a maximum over primes
 
-Islam Mederov. [Read the preprint](Kurkov-Prime-Sorting.pdf) · [LaTeX source](main.tex)
+Islam Mederov. [Read the preprint](Kurkov-Prime-Sorting.pdf) · [LaTeX source](main.tex) · [arXiv source ZIP](Kurkov-Prime-Sorting-arXiv.zip)
 
 At stage `t` the first `t` entries are fixed. Each subsequent block of length `t` is sorted downwards if `t` is prime and upwards otherwise. At the position just after the `(n−1)`st prime, the stabilized value is the maximum of `p_i(n+1−i)` for `1 ≤ i ≤ n`, for all `n ≥ 2` apart from `n = 5`. The two exceptional values are 16 and 15. The paper also proves a strict-record result and the asymptotic growth of the running maximum.
 
