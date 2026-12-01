@@ -95,11 +95,15 @@ entry \(b(p_{k-1}+1)\). For instance, \(k=8\) when \(N=19\), and the bound
 is sharp. Here \(A_8=11\cdot4=44\), so \(L(19)=b(18)=44\).
 
 KoaOkano previously checked the comparison through \(n=350\)
-\cite{notes}. As \(n\) grows, the value at position \(p_{n-1}+1\) depends on
-earlier sorts with different block boundaries. We first obtain a lower bound
-that applies to the maximum of any integral number of initial blocks. For the
-reverse inequality we prove that two particular prefixes contain only values
-below prescribed thresholds. Section~\ref{sec:finite} specifies the finite part
+\cite{notes}. To see where the product in \eqref{eq:A} comes from, suppose
+that all entries of the first two blocks at stage \(p_{n-1}\) are at most \(B\).
+Trace this prefix backwards. Each time it includes the first entry of a
+decreasing block, it forces the whole block to consist of entries at most \(B\).
+We gain one block at each prime stage. By stage \(p_i\), for \(i<n\), this
+forces \(n+1-i\) blocks of length \(p_i\). Their \(p_i(n+1-i)\) distinct entries
+must fit in \(\{1,\ldots,B\}\). To turn this bound into an exact value we
+test two prefixes at the consecutive thresholds \(A_n\) and \(A_n-1\).
+Section~\ref{sec:finite} specifies the finite part
 of this argument in integer arithmetic. Corollary~\ref{cor:growth} shows that
 the running maximum of the first \(N\) stabilized entries has the same
 asymptotic growth \(N^2/(4\log N)\) as \(L(N)\).
@@ -242,13 +246,47 @@ proves admissibility of \(K(t)\) because increasing an admissible bound
 preserves implication \eqref{eq:good}.
 \end{proof}
 
-The uniform bound \(K\) controls partial blocks far from the final comparison.
-Near the final two blocks one margin can be zero. For these steps we keep an
-explicit lower bound on the other margin. Put
+\paragraph{The reserve at a block boundary.}
+To prove that a prefix of length \(q(t+1)\) contains at least \(a\) entries
+at most \(B\), we may allow up to \(b=q(t+1)-a\) entries above \(B\).
+The final tests ask for a whole prefix, so they start with \(b=0\).
+As we trace a test backwards, let \(Q_t\) count the initial blocks requested
+by the test plus one for each prime stage already crossed. We allow \(b=0\)
+when \(q\le Q_t\). To see how much room is available once \(q>Q_t\), consider
+the first test in \eqref{eq:tests} at \(n=15\).
+
+Here \(p_{14}=43\), \(B=A_{15}=174\), and we need all \(86\) entries in the
+first two blocks, so \(Q_{42}=2\). At the composite stage \(42\), the cut at \(86=2\cdot42+2\)
+is two places into the third block. Equation~\eqref{eq:cut} gives
+\[
+ C_{174}(43,2)=\min\{C_{174}(42,2)+2,\ C_{174}(42,3)\}.
+\]
+The left term requires all \(84\) entries of the shorter prefix to be at most
+\(174\). The right term requires \(86\) such entries among \(126\), leaving
+an allowance of \(40\).
+On this right branch we have three blocks and \(Q_{41}=2\). The next
+backwards step crosses the prime \(41\). We can use the left term of the
+maximum in \eqref{eq:cut} by asking for the same \(86\) small entries among
+\(3\cdot41=123\). This spends three units of the allowance, leaving \(37\),
+and \(Q_{40}=3\) now covers all three blocks.
+
+In general, at an interior step \(2q\le t\) there are \(h=t+1-q\) positions
+from the cut \(q(t+1)\) through the next boundary \((q+1)t\), counting both
+endpoints. Let \(e=(q-Q_t)_+\) be the number of blocks beyond \(Q_t\).
+Suppose we require \(h\) spare positions for each of those blocks. At a
+composite stage the longer prefix gains \(h-1\) positions with the target \(a\)
+fixed. It has at most \(e+1\) excess blocks, and at its new state \((t-1,q+1)\)
+the corresponding width is \(h-2\). The allowance therefore suffices since
+\(eh+(h-1)\ge(e+1)(h-2)\). At a prime stage the shorter prefix spends \(q\)
+positions. If \(e>0\), the increase in \(Q_t\) removes one excess block, and
+its \(h\ge q+1\) positions cover that cost. Accordingly we require
+\(b\ge H(t,q,Q)\), or equivalently \(a\le N(t,q,Q)\), where
 \[
  H(t,q,Q)=\pos{q-Q}(t+1-q),\qquad
  N(t,q,Q)=q(t+1)-H(t,q,Q),\qquad 1\le q\le t+1.
 \]
+On the right branch above, \(H(41,3,2)=(3-2)(42-3)=39\le40\).
+After the prime step \(H(40,3,3)=0\).
 At a fixed \(t,Q\), \(N\) increases weakly with \(q\), as is seen from
 \(N=\min(q,Q)(t+1)+\pos{q-Q}q\). In the next lemma we call a pair
 \((t,q)\) a \emph{boundary case} if \(t<2q\le t+3\). There are at most two
@@ -269,8 +307,8 @@ for all such states, it suffices to prove it at the boundary cases and at
 \begin{proof}
 Induct on \(t\). For \(t>T\) with \(2q\le t\), the division in
 \eqref{eq:cut} reads \(q(t+1)=qt+q\). Set \(Q=Q_t\).
-The table gives the required states at time \(t-1\). Each triple lists
-the preceding block count and the two coordinates \((q',a',b')\).
+The table gives the block count \(q'\), target \(a'\), and allowance \(b'\)
+required at time \(t-1\) for each term of \eqref{eq:cut}.
 \[
 \begin{array}{lll}
 \toprule
@@ -298,13 +336,13 @@ claim. The initial assertion follows from \(\C(1,q)=\min(B,q)\).
 \end{proof}
 
 \section{Arithmetic sufficient for the two tests}\label{sec:large}
-In Lemma~\ref{lem:ind} take \(p=p_{n-1}\), \(S=p-1\), and for
-\(d\in\{0,1\}\) put
+In Lemma~\ref{lem:ind} take \(p=p_{n-1}\) and \(S=p-1\). For \(d\in\{0,1\}\)
+the test at threshold \(B=A_n-d\) starts with \(2-d\) blocks. Moving
+backwards from \(S\) to \(t\) crosses \(\pi(S)-\pi(t)\) prime stages, so
 \[
-           B=A_n-d,\qquad Q_t=n-d-\pi(t).
+           Q_t=(2-d)+\pi(S)-\pi(t)=n-d-\pi(t).
 \]
-Since \(\pi(S)=n-2\), these quotas are nonnegative. They have the prescribed
-increments. At any prime \(t\le S\), the choice \(i=\pi(t)\) in \eqref{eq:A}
+Here \(\pi(S)=n-2\). At any prime \(t\le S\), the choice \(i=\pi(t)\) in \eqref{eq:A}
 gives \(t(n+1-\pi(t))\le A_n\), hence \(t(Q_t+1)\le B\).
 Start the induction at time \(S\) with \(q=2-d\), \(a=qp\), \(b=0\).
 Here \(Q_S=q\), \(2q\le S+3\), and \(a\le B\) because \(A_n\ge2p\).
