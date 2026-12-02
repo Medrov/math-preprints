@@ -1,0 +1,36 @@
+Reproduced 2026-12-02
+Lean 4.33.1, Mathlib 0df444a360eaa60ab8c11dca51a86af692955474
+The nine dependency checkouts used for this run match lean/lake-manifest.json.
+
+Manuscripts compiled with Tectonic 0.17.0
+main.tex -> Even-Power-Windows.pdf: 12 pages
+short/main.tex -> short/Even-Power-Windows-Short.pdf: 4 pages
+Both PDFs were rendered and inspected page by page.
+
+Lean verification
+Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Kernel replay passed: EvenPowerCover
+'EvenPowerCover.evenPowerLocal' depends on axioms: [propext, Quot.sound]
+'EvenPowerCover.coverTransfer' depends on axioms: [propext, Quot.sound]
+'EvenPowerCover.classData' does not depend on any axioms
+'EvenPowerCover.squareWindow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.primeSquareWindows' depends on axioms: [propext, Classical.choice, Quot.sound]
+Verified 5 public declarations.
+
+Independent integer check (Python 3.9.6)
+n = 1..4096, forms = 8192
+After middle primes: 1976. After small primes: 52.
+Unique prime witnesses: 219 additive, 232 multiplicative.
+Residue R = 89078268402384498143472133134373451675524606168546310282914875577876111428432311994498170344047516131059064466102127452467053168981886880271515329688760581480702846727392924936903118236234299366633499322683128190564526627670099206645232509320829305355588687065651561885827838933164459676093910188833266345644231517874473145640454926085276419848353195781
+Modulus M = 101883955946297451400519551502188095117579763228541393151572980069109149895178770426979702127639805442968987768662707776836601170343532419017187825088149566378575761868346503960753401635410884983563035846125192757066413778876462235919012073577748784785885139391268601357144992136582223206529548146630258328482143075105784421183243846171692127489633798470
+Verified CRT with 147 primes, largest 853.
+Direct residue enumeration and CRT idempotents reproduce the Lean literals R and M and give nontrivial gcds for all 8,192 labels.
+
+SHA-256 of the checked artifacts
+e208c82b4db3ddcc45757dcb060c4c7f865f6579c774f5fb31d072e72bdec031  main.tex
+32a1fd96d569866a844d8003205440baa8ab7ae8e05347558bb90000589025e3  Even-Power-Windows.pdf
+3ab1b39d64e1282a1fb829eabfc193d445df58ecdc9dc0eda53be0836009a557  short/main.tex
+1b0b4a19df369a0ea43403676e763e7d29679602f7a41af36d85739694741744  short/Even-Power-Windows-Short.pdf
+e5ce8bf584cc5ab1cd8a0e03d52b37b0a09382c8c382f1e6cb9405b68962e0f8  lean/EvenPowerCover.lean
+7ffa90d01f3969999ef3e4eae225231b289166949387539ec4a6430eed4cf2aa  lean/verify.py
+741bee53f752f5bd6606a5471e03733e9de8ee5c301946a6941eb41e32d05b7e  check_square_cover.py

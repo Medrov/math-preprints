@@ -1,0 +1,304 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=30mm,top=26mm,bottom=26mm]{geometry}
+\usepackage[no-math]{fontspec}
+\IfFontExistsTF{STIXGeneral}{\setmainfont{STIXGeneral}}{\setmainfont{Latin Modern Roman}}
+\usepackage{amsmath,amssymb,amsthm}
+% Use scalable outlines from the standard Computer Modern and AMS families.
+\AtBeginDocument{%
+  \DeclareFontShape{OT1}{cmr}{m}{n}{<->cmr10}{}%
+  \DeclareFontShape{OML}{cmm}{m}{it}{<->cmmi10}{}%
+  \DeclareFontShape{OMS}{cmsy}{m}{n}{<->cmsy10}{}%
+  \DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}%
+  \DeclareFontFamily{U}{msb}{}%
+  \DeclareFontShape{U}{msb}{m}{n}{<->msbm10}{}}
+\usepackage[hidelinks,pdfauthor={Islam Mederov},pdftitle={Long simultaneous runs of composite values for even powers}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\e}{\mathrm e}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\logi}[1]{\log_{#1}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\setlength{\emergencystretch}{1.2em}
+\linespread{1.10}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Long simultaneous runs of composite values\\[3pt]
+for even powers\par}
+\vspace{9pt}
+{\large Islam Mederov}\par\vspace{3pt}
+Short preprint \(\cdot\) 2 December 2026
+\end{center}
+
+\begin{abstract}
+For every fixed even \(d\ge2\) and every \(\varepsilon>0\), there are
+\(X^{1-o(1)}\) primes \(q\) in \((X,2X]\) for which both \(q+m^d\) and
+\(qm^d+1\) are composite throughout
+\(1\le m\le\log X\,(\logi2 X)^{\tau(d)+1-\varepsilon}\).
+The construction prescribes \(q\equiv-1\) at intermediate primes.
+Any such prime dividing \(m-1\) or \(m+1\) divides both values.
+A two-dimensional upper-bound sieve counts the arguments that survive.
+The same covering increases the exponent of \(\logi2 a\) in McCurley's
+1986 lower bound for the initial composite run of \(T^d+a\) when \(d\)
+is even.
+\end{abstract}
+
+\section{The bounds}
+All logarithms are natural, \(\logi j x\) denotes the \(j\)-fold iterated
+logarithm, and \(\tau(d)\) counts the positive divisors of \(d\).
+Throughout, \(d\ge 2\) is fixed and even. Write \(s=\tau(d)\) and \(A=d+s+4\).
+
+\begin{theorem}\label{thm:prime}
+Fix a reduced residue class \(a_0\bmod M_0\). There is a constant
+\(c_1=c_1(d,M_0)>0\) such that, for every sufficiently large \(X\),
+there are \(X^{1-o(1)}\) primes \(q\in(X,2X]\) in this class for which
+\(q+m^d\) and \(qm^d+1\) are both composite at every integer
+\begin{equation}
+  1\le m\le c_1\frac{\log X\,(\logi2 X)^{s+1}}{(\logi3 X)^{A+1}}.
+  \label{eq:prime-range}
+\end{equation}
+\end{theorem}
+
+\begin{corollary}\label{cor:constant}
+There are a constant \(c_2=c_2(d)>0\) and infinitely many positive
+integers \(a\) for which \(T^d+a\) is irreducible over \(\mathbb Q\) and
+\(m^d+a\) is composite at every integer
+\begin{equation}
+ 0\le m\le c_2\frac{\log a\,(\logi2 a)^{s+1}}{(\logi3 a)^{A}} .
+ \label{eq:constant-range}
+\end{equation}
+\end{corollary}
+
+In \eqref{eq:prime-range} one may take \(m\le\log X\,(\logi2 X)^{s+1-\varepsilon}\)
+for any fixed \(\varepsilon>0\) and all sufficiently large \(X\).
+For squares the explicit power of \(\logi2 X\) is \(3\) and the denominator
+is \((\logi3 X)^9\). McCurley's Theorem~3 \cite{mcc} gives the
+constant-term conclusion with length
+\[
+ c_d\log a\,(\logi2 a)^s(\logi4 a)^s/(\logi3 a)^{s+1}.
+\]
+The ratio of \eqref{eq:constant-range} to this last length tends to infinity.
+In McCurley's construction the intermediate congruence is
+\(a\equiv0\bmod p\). The choice \(a\equiv-1\bmod p\) permits a sieve on
+the two neighbours of \(m\) and leaves the parameter in a reduced
+class when a prime center is required.
+
+\section{A sieve estimate for two linear forms}
+
+\begin{lemma}\label{lem:sieve}
+Let an interval of real length \(Y\) contain integer arguments \(n\), and
+put \(D=Y^{1/10}\), \(Z=Y^{1/200}\). Suppose \(3\le T<Z\) and the
+product of two integral affine forms in \(n\) has exactly two roots
+modulo each prime \(T<p\le Z\). The number of arguments for which both
+forms are primes exceeding \(Z\) is
+\[
+ \ll Y\left(\frac{\log T}{\log Y}\right)^2
+\]
+with an absolute constant, uniformly in the interval and the forms.
+\end{lemma}
+
+\begin{proof}
+Sieve by \(\mathcal P=\{p:T<p\le Z\}\). For a squarefree \(r\)
+supported on \(\mathcal P\), divisibility of the product by \(r\)
+holds in \(2^{\omega(r)}\) classes, by the Chinese remainder theorem.
+Its counting error against \(Y2^{\omega(r)}/r\) is \(O(2^{\omega(r)})\).
+The Selberg upper bound \cite[Theorem 2.7]{harper} gives
+\[
+ \frac{Y}{J}+O\left(\sum_{r\le D}6^{\omega(r)}\right),\qquad
+ J=\sum_{\substack{r\le\sqrt D,\ r\ {\rm squarefree}\\p\mid r\ \Rightarrow\ p\in\mathcal P}}
+             \prod_{p\mid r}\frac{2}{p-2}.
+\]
+In the unrestricted product of the weights defining \(J\), the
+normalized probability of including \(p\) is \(2/p\). Thus the expected
+\(\log r\) is at most \(2\log Z+O(1)\). Markov's inequality places
+at least half the total weight below \(\sqrt D\) for large \(Y\).
+Mertens' estimate yields
+\[
+ J\gg \prod_{T<p\le Z}(1-2/p)^{-1}
+   \gg (\log Z/\log T)^2 .
+\]
+Finally \(6^{\omega(r)}\le r^{\log 6/\log 2}\), so the error is
+\(O(D^{1+\log 6/\log 2})=O(Y^{0.36})\). Both prime values exceed the
+sieving limit.
+\end{proof}
+
+\section{The intermediate primes}
+Let \(w\) tend to infinity. With \(0<c\le1\) to be fixed in terms of
+\(d,M_0\), put
+\begin{equation}
+ L=\log w,\qquad V=\log L,\qquad U=cw\,\frac{L^{s+1}}{V^A},
+ \qquad z=\frac w2,\qquad \log y=\frac{L}{10V}.
+ \label{eq:params}
+\end{equation}
+In the estimates below constants can be chosen independently of \(c\);
+the threshold for \(w\) may depend on \(c\). In particular
+\(w\le U\le wL^{s+1}\) for all sufficiently large \(w\).
+For all primes \(y<p\le z\) impose \(q\equiv-1\bmod p\). These primes
+are coprime to \(M_0\) once \(w\) is large. If \(m\equiv\pm1\bmod p\),
+then \(m^d\equiv1\bmod p\) and \(p\) divides both displayed forms in
+Theorem~\ref{thm:prime}. This covers \(m=1\). Let \(R\) consist of
+the remaining \(2\le m\le U\) for which neither \(m-1\) nor \(m+1\)
+has a prime factor in \((y,z]\).
+
+\begin{lemma}\label{lem:middle}
+We have \(\abs R\ll_d UV^4/L^2\).
+\end{lemma}
+
+\begin{proof}
+Let \(\Psi(B,y)\) count the positive integers up to \(B\) with all
+prime factors at most \(y\). With \(B=U+1\) and
+\(\sigma=1-1/\log y\), Rankin's inequality gives
+\[
+ \Psi(B,y)\le B^\sigma\prod_{p\le y}(1-p^{-\sigma})^{-1}.
+\]
+For large \(w\), \(\sigma\ge3/4\). The logarithm of the product is at
+most \(\sum_{p\le y}p^{-\sigma}+O(1)\le\e\log\log y+O(1)\), since
+\(p^{1/\log y}\le\e\) and \(\sum_p p^{-2\sigma}\) is bounded.
+The product is consequently \(O(L^3)\), whereas
+\(B^{\sigma-1}\le\exp(-L/\log y)=L^{-10}\).
+Hence \(O(U/L^5)\) arguments have either neighbour \(y\)-smooth.
+
+Every other \(m\in R\) satisfies \(m-1=kP,\ m+1=lP'\), with primes
+\(P,P'>z\) and \(k,l\le K=\lceil (U+1)/z\rceil\ll_d L^{s+1}\).
+The congruences \(m\equiv1\bmod k,\ m\equiv-1\bmod l\) require
+\(\gcd(k,l)\mid2\) and specify one class \(b\bmod h\), where
+\(h=\lcm(k,l)\). Substitute \(m=b+hn\). The two quotients
+\((m-1)/k,(m+1)/l\) are integral affine forms in \(n\).
+For every prime \(p>2K+3\), the residues \(1\) and \(-1\) are distinct
+and \(h,k,l\) are units, giving exactly two roots for the product.
+
+We may bound the interval length by \(Y=U/h\);
+\(U/K^2\le Y\le U\), so \(\log Y\asymp L\) uniformly. Both prime
+quotients exceed \(z>Y^{1/200}\).
+Lemma~\ref{lem:sieve} with \(T=2K+3\) counts
+\(\ll_d (U/h)V^2/L^2\) such arguments. For compatible \(k,l\) we
+have \(1/h\le2/(kl)\), and \(\sum_{k\le K}1/k\ll_d V\). Summing over
+the two cofactors gives the claimed bound.
+\end{proof}
+
+\section{Completing the covering}
+
+For each \(m\in R\) keep two labelled conditions, one for each of the
+two forms. At primes \(2d+2<p\le y\), \(p\nmid M_0\), choose the class
+of \(q\) independently and uniformly from \(-(\F_p^\times)^d\).
+Write \(g_p=\gcd(d,p-1)\). If \(p\nmid m\), the two targets are
+\(-m^d\) and \(-m^{-d}\) modulo \(p\). Each belongs to the coset and
+has probability \(g_p/(p-1)\) of being chosen. For \(p\mid m\), neither
+label is hit. Coincident targets cause no difficulty since we only use
+linearity of expectation.
+
+The identity
+\(g_p=\sum_{e\mid d,\ e\mid p-1}\varphi(e)\) and Mertens' theorem in
+fixed arithmetic progressions \cite{williams} yield
+\[
+ \sum_{\substack{2d+2<p\le y\\p\nmid M_0}}\frac{g_p}{p-1}
+       =s\log\log y+O_{d,M_0}(1).
+\]
+Indeed, for each divisor \(e\mid d\) the reciprocal sum over
+\(p\equiv1\bmod e\) has main term \(\log\log y/\varphi(e)\).
+The resulting product of all miss probabilities is
+\(\ll_{d,M_0}(\log y)^{-s}\) before omitting factors at \(p\mid m\).
+The logarithm of the additional factor from these omissions is at most
+\(d\sum_{p\mid m}1/p+O_d(1)\).
+Primes \(p\le L^2\) contribute at most \(\log\log(L^2)+O(1)\) to the
+reciprocal sum; larger prime divisors contribute \(O(\log U/L^2)\).
+Consequently omitting the factors costs \(O_d(V^d)\). Each label
+survives with probability
+\[
+ \ll_{d,M_0} \frac{V^d}{(\log y)^s}
+             \ll_{d,M_0} \frac{V^{d+s}}{L^s}.
+\]
+By Lemma~\ref{lem:middle} the expected number of surviving labels is
+\[
+ \ll_{d,M_0} \frac{UV^{d+s+4}}{L^{s+2}}=c\,O_{d,M_0}(w/L).
+\]
+Choose \(c\) small enough to make this at most \(w/(5L)\), and fix a
+choice of residues attaining the bound.
+
+There are \((1+o(1))w/(2L)\) primes in \((z,w]\).
+Since \(m\le U<z^2\), at most one such prime divides a given \(m\).
+We may therefore assign each leftover label a different prime \(p\nmid m\)
+in this interval, prescribing its target residue there. All chosen
+residues are units. By the Chinese remainder theorem they give a
+reduced class \(a\bmod M\) compatible with \(a_0\bmod M_0\), with
+\[
+ M=M_0\prod_{\substack{p\le w\\p\nmid M_0}}p,\qquad \log M\sim w.
+\]
+Unused prime coordinates can be set to \(1\).
+Every integer \(q>w\) in the class gives both forms a divisor
+\(\le w\) at every \(1\le m\le U\). Both values exceed \(w\),
+so the divisors are proper.
+
+\section{Prime centers and irreducible binomials}
+
+\begin{proof}[Proof of Theorem~\ref{thm:prime}]
+Take \(w=\log X/\logi3 X\). Then \(M=X^{o(1)}\),
+\(L\sim\logi2 X\), \(V\sim\logi3 X\), and \eqref{eq:params}
+contains the interval \eqref{eq:prime-range} with \(c_1=c/2\) for all
+sufficiently large \(X\).
+
+Apply the prime number theorem of Thorner and Zaman \cite[Theorem~1.1]{tz}
+with upper endpoint \(x=2X\), interval length \(h=X\), and modulus \(M\).
+Their factor \(\lambda\) equals \(1\) in the absence of an exceptional
+zero \(\beta_1\), and otherwise satisfies
+\(\lambda\gg\min(1,(1-\beta_1)\log x)\gg M^{-1/2}\)
+by their (1.2) and (1.7). Thus \(\lambda h/\varphi(M)\ge X^{1-o(1)}\),
+meeting the power threshold in that theorem. The relative error tends
+to zero since \(x/h=2\) and \(\log x/\log M\to\infty\).
+After dividing the weighted prime count by \(\log(2X)\), the class
+contains \(\gg X/(M^{3/2}\log X)=X^{1-o(1)}\) primes in \((X,2X]\).
+Every such prime exceeds \(w\).
+\end{proof}
+
+\newpage
+\begin{proof}[Proof of Corollary~\ref{cor:constant}]
+Repeat the covering construction with the prescribed coordinate
+\(a\equiv2\bmod4\). The construction uses only odd primes as assigned
+divisors, so the resulting CRT class modulo \(M=4\prod_{2<p\le w}p\)
+still covers every \(1\le m\le U\). Choose its representative
+\(M\le a<2M\), so \(\log a\sim w\). The polynomial \(T^d+a\) is
+Eisenstein at \(2\). Its value at \(0\) is even and exceeds \(2\).
+Substituting \(w\sim\log a\) into \eqref{eq:params} gives
+\eqref{eq:constant-range} after decreasing the constant. These
+representatives are unbounded as \(w\) increases.
+\end{proof}
+
+\section*{Related work and provenance}
+Ruzsa and Turj\'anyi \cite[\S1]{ruzsa} discuss McCurley's initial
+composite runs in their study of prime values of polynomial translates.
+Ford, Konyagin, Maynard, Pomerance and Tao \cite{ford} obtain intervals
+of composite values for a fixed polynomial by varying the position of
+the argument interval. In Theorem~\ref{thm:prime} the argument interval
+starts at \(1\), and the prime parameter varies simultaneously in two
+polynomials.
+
+OpenAI Codex assisted with the proofs and the writing.
+The \href{https://github.com/Medrov/math-preprints/tree/main/even-power-windows}{companion repository} includes the Lean lemmas, an executable check of the square certificate and reproduction commands.
+The analytic theorems are proved in the text. Independent expert review
+and a broader assessment of priority are pending.
+
+\begin{thebibliography}{9}
+\bibitem{ford} K. Ford, S. Konyagin, J. Maynard, C. Pomerance and T. Tao,
+\href{https://arxiv.org/abs/1802.07604v4}{Long gaps in sieved sets},
+J. Eur. Math. Soc. \textbf{23} (2021), 667--700;
+corrigendum \textbf{25} (2023), 2483--2485.
+\bibitem{harper} A. J. Harper,
+\href{https://warwick.ac.uk/fac/sci/maths/people/staff/harper/elementarymethodsnotes1.pdf}{\emph{Elementary Methods in Analytic Number Theory}, Lecture Notes 1},
+Cambridge Part III (2015), Theorem 2.7.
+\bibitem{mcc} K. S. McCurley,
+\href{https://doi.org/10.4153/CJM-1986-045-9}{The smallest prime value of \(x^n+a\)},
+Canad. J. Math. \textbf{38} (1986), 925--936.
+\bibitem{ruzsa} I. Z. Ruzsa and S. Turj\'anyi,
+\href{https://doi.org/10.5486/pmd.2003.2889}{Remarks on prime values of polynomials at prime arguments},
+Publ. Math. Debrecen \textbf{62} (2003), 589--600.
+\bibitem{tz} J. Thorner and A. Zaman,
+\href{https://arxiv.org/abs/2108.10878}{Refinements to the prime number theorem for arithmetic progressions},
+arXiv:2108.10878, Theorem 1.1 and equations (1.2), (1.7).
+\bibitem{williams} K. S. Williams,
+\href{https://people.math.carleton.ca/~williams/papers/pdf/057.pdf}{Mertens' theorem for arithmetic progressions},
+J. Number Theory \textbf{6} (1974), 353--359.
+\end{thebibliography}
+\end{document}
