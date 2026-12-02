@@ -841,7 +841,7 @@ pairs, without any bound on either exponent. For the sequence question
 one must also control which prime the least-step rule actually visits.
 Both quantifier requirements remain open in this work.
 
-\section{A logarithmic bound checked in Lean}
+\section{Machine-checked bounds for irreducible binomials}
 
 The following construction gives one coefficient that works for every
 positive degree. It provides a comparison point for the longer interval
@@ -874,12 +874,33 @@ For example, \(H=5\) gives \(N=30\) and \(a=1890\). The value at \(m=1\)
 is \(1891=31\cdot61\), and the primes \(2,3,5\) cover the remaining
 arguments up to five in every positive degree.
 
-The formal companion also verifies the fixed class of Section~\ref{sec:square-certificate}.
-For the iterated-logarithm bound, it proves that Corollary~\ref{cor:constant}
-follows once the number of arguments still lacking a divisor is smaller
-than the number of available reserve primes at the stated interval length.
-The full quantitative comparison of these two counts is proved in the
-preceding sections of the paper. Its formalization is still open.
+\paragraph{The full interval in Corollary~\ref{cor:constant}.}
+The \href{https://github.com/Medrov/math-preprints/blob/main/even-power-windows/lean/CorollaryTwo.lean}{Lean theorem
+\texttt{EvenPowerWindows.corollaryTwo}} proves \eqref{eq:constant-range}
+for every fixed even \(d\ge2\), including irreducibility and the value at
+\(m=0\). Its proof makes a different choice at the small primes.
+Since the coefficient \(a\) may be composite, choose \(a\bmod p\)
+uniformly from the full negative power image, including zero. For
+\(g_p=\gcd(d,p-1)\) there are \(1+(p-1)/g_p\) choices. Exactly one
+hits \(m^d+a\) for each \(m\), including multiples of \(p\). The
+probability of a miss is therefore \((p-1)/(p-1+g_p)\). The product
+over odd \(p\le y\) is \(\ll_d(\log y)^{-s}\). For this bound the
+companion derives a one-sided reciprocal-prime estimate in each fixed
+reduced progression from the power-window estimates in the
+\href{https://github.com/sushaan-k/erdos-straus-lean/tree/f6c99eaaca6ec7a7226a7a16bef1cd2b09e36660}{Erd\H{o}s--Straus formalization}.
+
+Write \(L=\log x\), \(V=\log L\), and
+\(U=\lfloor xL^{s+1}/V^{d+s+4}\rfloor\).
+A two-residue upper-bound sieve and the smooth-neighbor estimate leave
+\(\ll_d (U+1)V^4/L^2\) arguments above one after the intermediate primes.
+With \(y=\lfloor\exp(L/(10V))\rfloor\), averaging the small coordinates
+leaves at most \(1+O_d(x/(L V^d))\) arguments in total.
+For arbitrarily large \(x\), Chebyshev's estimates supply at least
+\((\log 2)x/(16L)\) reserve primes in \((x/2,x]\). For these cutoffs
+the number of remaining arguments is strictly smaller than the reserve.
+The CRT construction and Eisenstein's criterion then give the stated
+binomials. The companion also verifies the fixed class in
+Section~\ref{sec:square-certificate}.
 
 \paragraph{Preparation and review.}
 OpenAI Codex assisted with the proofs and the writing.

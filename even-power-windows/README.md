@@ -1,6 +1,6 @@
 # Long simultaneous runs of composite values for even powers
 
-Islam Mederov. First posted 2 December 2026, expanded edition revised 3 December 2026. [Expanded preprint (13 pages)](Even-Power-Windows.pdf) · [LaTeX](main.tex) · [Short version (4 pages)](short/Even-Power-Windows-Short.pdf) · [Short LaTeX](short/main.tex)
+Islam Mederov. First posted 2 December 2026, both editions revised 3 December 2026. [Expanded preprint (13 pages)](Even-Power-Windows.pdf) · [LaTeX](main.tex) · [Short version (4 pages)](short/Even-Power-Windows-Short.pdf) · [Short LaTeX](short/main.tex)
 
 For a fixed even degree $d$, how long can both $q+m^d$ and $qm^d+1$ stay composite as $m$ runs from 1 upwards? Write $s=\tau(d)$ for the number of divisors of $d$. For every $\varepsilon>0$ and every sufficiently large $X$, the paper proves that $X^{1-o(1)}$ prime parameters $q$ in $(X,2X]$ work simultaneously for every $m\le \log X\,(\log\log X)^{s+1-\varepsilon}$. The parameters may be taken in any fixed reduced arithmetic progression. On the shorter interval $m\le B\log X$, for fixed $B>0$, a positive proportion of the primes in the progression work for every fixed degree $d\ge2$.
 
@@ -8,22 +8,21 @@ The two editions share the main theorem and its corollary on irreducible binomia
 
 ## Formal verification
 
-The [Lean companion](lean/EvenPowerCover.lean) checks the local congruence for even powers and the transfer of divisors from one representative to its entire residue class. For the explicit modulus $M$ and residue $R$ in section 9 it proves that both values are composite for **every** $q>853$ congruent to $R\bmod M$ and **every** $1\le m\le4096$. It also proves that there are arbitrarily large prime parameters for this fixed interval. The long-interval asymptotics for prime parameters, the positive-proportion theorem and the comparison with McCurley are proved in the manuscripts.
+**Corollary 2 has a complete Lean proof.** For each fixed even degree $d\ge2$, arbitrarily large positive integers $a$ make $T^d+a$ irreducible over $\mathbb Q$ and $m^d+a$ composite at every integer
+$$
+0\le m\le C_d\,\frac{\log a\,(\log_2 a)^{\tau(d)+1}}{(\log_3 a)^{d+\tau(d)+4}}.
+$$
+Here $C_d>0$ and $\log_j$ denotes the $j$-fold iterated natural logarithm. The final declaration is `EvenPowerWindows.corollaryTwo`. The declaration immediately above it proves the strict inequality between the number of uncovered arguments and the number of reserve primes. [Final theorems](lean/CorollaryTwo.lean) · [Definitions](lean/CorollaryReduction.lean)
 
-Section 11 gives a second unconditional result with a complete Lean proof. For arbitrarily large $a$, the same coefficient works for **all positive degrees** $d$: the binomial is irreducible and its values are composite for every integer $0\le m\le (\log a)/12$. The proof uses $N=\prod_{p\le H}p$ and $a=N(2N+3)$, so that $a+1=(N+1)(2N+1)$. [Construction and theorem](lean/CorollaryLogWindow.lean)
-
-### Progress on the longer interval in Corollary 2
-
-| Part of the argument | Checked in Lean |
+| Step | Proof |
 | --- | --- |
-| Intermediate primes | The two affine roots give exactly $2^{\omega(r)}$ classes for a squarefree modulus under the determinant and unit conditions. The weighted Selberg denominator retains at least half its mass after truncation. [Affine roots](lean/CorollaryAffineRoots.lean) · [Truncation](lean/CorollarySieve.lean) |
-| Smooth neighbors | Rankin's inequality and a bound for its Euler product give the stated seventh power saving, with explicit constants and cutoff. [Rankin estimate](lean/CorollaryRankin.lean) |
-| Small primes | The size of the power image and both local hit fractions are exact. Averaging over the finite choices gives one assignment with at most the mean number of missed labels. For squares the full small-prime miss product satisfies a one-sided bound of order $1/(\log y)^2$. [Power residues](lean/CorollaryPowerImage.lean) · [Averaging](lean/CorollaryAverage.lean) · [Square product](lean/CorollarySquareProduct.lean) |
-| Final construction | Distinct reserve primes complete the covering. CRT adjoins the residue 2 modulo 4, Eisenstein gives irreducibility over the rationals, and the logarithmic comparison transfers the interval length from the modulus to the coefficient. [Reserve primes](lean/CorollaryCover.lean) · [Algebra](lean/CorollaryAlgebra.lean) · [Scale comparison](lean/CorollaryScale.lean) |
+| Intermediate primes | A two-residue upper sieve bounds the survivors on each progression. Summing over the cofactors of $m-1$ and $m+1$ and bounding smooth neighbors gives a uniform estimate on the whole window. [Interval sieve](lean/ReserveUpperSieve.lean) · [Middle count](lean/ReserveMiddleFinal.lean) |
+| Small primes | Allowing $a\equiv0\pmod p$ makes the miss probability independent of $m$. A reciprocal-prime lower bound in fixed reduced progressions yields the exponent $\tau(d)$ in the product over primes. [Residue choices](lean/ReserveSmall.lean) · [Progression estimate](lean/ReserveMertensAP.lean) · [Product bound](lean/ReserveMertensProduct.lean) |
+| Reserve | For arbitrarily large $x$, the upper dyadic interval contains at least $(\log 2)x/(16\log x)$ primes. At the chosen window length, the number of remaining arguments is strictly smaller. Distinct reserve primes finish the covering, and CRT and Eisenstein produce the coefficient. [Prime supply](lean/ReserveSupply.lean) · [Strict comparison](lean/ReserveEndBound.lean) · [Assembly](lean/ReserveAssembly.lean) |
 
-The declaration `corollaryTwo_of_reserve` proves the exact printed consequence **assuming** `ReserveOutnumbersSurvivors d`. That premise asks for small and intermediate residues for which fewer arguments survive than there are reserve primes, at the full interval length of Corollary 2. The remaining formal work includes the uniform interval upper sieve for the pairs of large prime factors, summation over their cofactors, and the small-prime estimates with the argument's prime divisors excluded. For general even degrees the reciprocal-prime estimate in fixed progressions used to obtain the coefficient $\tau(d)$ also remains to be supplied. [Exact statement and reduction](lean/CorollaryReduction.lean)
+Two other results have complete Lean proofs. The square certificate gives simultaneous compositeness of both values at every $1\le m\le4096$ for every $q>853$ in the stated class, and yields arbitrarily large prime parameters on this fixed interval. A separate construction gives a common coefficient for all positive degrees on the shorter interval $0\le m\le(\log a)/12$. The growing-window theorems for prime parameters and the comparison with McCurley have proofs in the manuscript. [Square certificate](lean/EvenPowerCover.lean) · [Logarithmic construction](lean/CorollaryLogWindow.lean)
 
-With Git, Elan and Python 3 installed, run the following commands from this directory.
+With Git, Elan and Python 3.9 or newer installed, run the following commands from this directory.
 
 ~~~sh
 cd lean
@@ -31,7 +30,7 @@ lake exe cache get
 python3 verify.py
 ~~~
 
-The project pins Lean 4.33.1 and [Mathlib revision 0df444a](https://github.com/leanprover-community/mathlib4/tree/0df444a360eaa60ab8c11dca51a86af692955474). The verifier builds the twelve modules, replays them with Lean's kernel checker, and audits all 59 public theorems for transitive axiom dependencies. [Verification record](verification.txt)
+The package pins Lean 4.33.1 and Mathlib. The fixed-progression proof imports the reciprocal-prime estimates from the formalization accompanying the Erdős–Straus work of Sushaan Kandukoori, Shrikrishna Ramesh and Pranava Kumar. Its dependency is pinned separately. The verifier checks the types of both final theorems, audits the transitive axioms of the companion’s public theorems and replays the companion modules and the 52 modules imported from that dependency. [Mathlib revision](https://github.com/leanprover-community/mathlib4/tree/0df444a360eaa60ab8c11dca51a86af692955474) · [Erdős–Straus dependency and source credits](https://github.com/sushaan-k/erdos-straus-lean/tree/f6c99eaaca6ec7a7226a7a16bef1cd2b09e36660) · [Verification record](verification.txt)
 
 ## Reconstructing the square certificate
 
