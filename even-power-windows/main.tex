@@ -30,7 +30,7 @@
 for even powers\par}
 \vspace{8pt}
 {\large Islam Mederov}\par\vspace{3pt}
-Expanded preprint \(\cdot\) 2 December 2026
+Expanded preprint \(\cdot\) Revised 3 December 2026
 \end{center}
 
 \begin{abstract}
@@ -840,6 +840,46 @@ The Erd\H{o}s question requires the same coefficient for all exponent
 pairs, without any bound on either exponent. For the sequence question
 one must also control which prime the least-step rule actually visits.
 Both quantifier requirements remain open in this work.
+
+\section{A logarithmic bound checked in Lean}
+
+The following construction gives one coefficient that works for every
+positive degree. It provides a comparison point for the longer interval
+in Corollary~\ref{cor:constant} and has a complete
+\href{https://github.com/Medrov/math-preprints/blob/main/even-power-windows/lean/CorollaryLogWindow.lean}{Lean proof}.
+
+\begin{theorem}\label{thm:lean-log}
+For every \(B\ge1\) there is an integer \(a>B\) such that, simultaneously
+for every integer \(d\ge1\), \(T^d+a\) is irreducible over \(\mathbb Q\)
+and \(m^d+a\) is composite at each integer \(0\le m\le(\log a)/12\).
+\end{theorem}
+
+\begin{proof}
+Take an integer \(H\ge\max\{B,2\}\), put \(N=\prod_{p\le H}p\), and set
+\[
+ a=N(2N+3),\qquad a+1=(N+1)(2N+1).
+\]
+Here \(p\) runs over primes. The primorial satisfies \(H\le N\le4^H\),
+so \(a> B\) and \(a\le5N^2\) gives
+\(\log a\le\log5+2H\log4\le12H\).
+The integer \(N\) contains a single factor of \(2\). Thus \(a\equiv2\bmod4\),
+and Eisenstein's criterion applies to every \(T^d+a\).
+At \(m=0\) the value is the even integer \(a>2\). At \(m=1\) the displayed
+factorization has both factors greater than one. For \(2\le m\le H\),
+any prime divisor of \(m\) also divides \(N\), and hence divides
+\(m^d+a\). It is a proper divisor since it is at most \(H<a\).
+\end{proof}
+
+For example, \(H=5\) gives \(N=30\) and \(a=1890\). The value at \(m=1\)
+is \(1891=31\cdot61\), and the primes \(2,3,5\) cover the remaining
+arguments up to five in every positive degree.
+
+The formal companion also verifies the fixed class of Section~\ref{sec:square-certificate}.
+For the iterated-logarithm bound, it proves that Corollary~\ref{cor:constant}
+follows once the number of arguments still lacking a divisor is smaller
+than the number of available reserve primes at the stated interval length.
+The full quantitative comparison of these two counts is proved in the
+preceding sections of the paper. Its formalization is still open.
 
 \paragraph{Preparation and review.}
 OpenAI Codex assisted with the proofs and the writing.

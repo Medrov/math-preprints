@@ -1,21 +1,86 @@
-Reproduced 2026-12-02
+Reproduced 2026-12-03
 Lean 4.33.1, Mathlib 0df444a360eaa60ab8c11dca51a86af692955474
 The nine dependency checkouts used for this run match lean/lake-manifest.json.
 
 Manuscripts compiled with Tectonic 0.17.0
-main.tex -> Even-Power-Windows.pdf: 12 pages
+main.tex -> Even-Power-Windows.pdf: 13 pages
 short/main.tex -> short/Even-Power-Windows-Short.pdf: 4 pages
 Both PDFs were rendered and inspected page by page.
 
-Lean verification
+Lean verification of the certificate, the logarithmic theorem, and the stated components and conditional reduction for Corollary 2
 Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Kernel replay passed: CorollaryAffineRoots
+Kernel replay passed: CorollaryAlgebra
+Kernel replay passed: CorollaryAverage
+Kernel replay passed: CorollaryCover
+Kernel replay passed: CorollaryLogWindow
+Kernel replay passed: CorollaryPowerImage
+Kernel replay passed: CorollaryRankin
+Kernel replay passed: CorollaryReduction
+Kernel replay passed: CorollaryScale
+Kernel replay passed: CorollarySieve
+Kernel replay passed: CorollarySquareProduct
 Kernel replay passed: EvenPowerCover
+'EvenPowerCover.AffineRoots.primeRoots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.AffineRoots.primeRootCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.AffineRoots.intProduct_dvd_iff_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.AffineRoots.squarefreeRootCount_eq_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.AffineRoots.squarefreeRootCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.irreducibleBinomialOfModFour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.binomialOfFiniteCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.PhaseAverage.mem_missedPhases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.PhaseAverage.oneLabelFraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.PhaseAverage.mem_missedLabels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.PhaseAverage.meanMissedLabels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.PhaseAverage.existsFewMissedLabels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.PhaseAverage.divisorMissProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.PhaseAverage.existsFewMissedAwayFromDivisors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.atMostOneReserveDivisor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.assignReservePrimes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.completeAdditiveCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerWindows.primorialCoefficientWindow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerWindows.log_primorialCoefficient_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerWindows.exists_logarithmicWindow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.PowerImage.mem_phases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.PowerImage.card_phases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.PowerImage.phaseTypeHitWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.PowerImage.bothTargets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.PowerImage.oneTargetFraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.PowerImage.bothHitFractions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.PowerImage.noHitAtDivisor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.Rankin.smoothEulerSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.Rankin.smoothCount_le_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.Rankin.primeWeight_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.Rankin.cutoffPower_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.Rankin.eulerProductAboveOne_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.Rankin.rankinEulerProduct_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.Rankin.smoothCount_logSaving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.Rankin.smoothNeighbors_le_twice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.Rankin.smoothNeighbors_logSaving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerCover.Rankin.smoothNeighbors_at_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerWindows.corollaryTwo_of_finiteCoverBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerWindows.finiteCoverBound_of_reserve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerWindows.corollaryTwo_of_reserve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerWindows.windowScale_le_of_comparable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerSieve.subsetWeightSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerSieve.subsetWeightMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerSieve.subsetWeightTruncation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerSieve.primeLogSumLe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerSieve.twoRootSelbergTruncation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerSieve.gcdWeightedSumByDivisors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerSieve.gcdWeightedSumLowerBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerWindows.harmonic_le_finiteEulerProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerWindows.finiteEulerProduct_le_inv_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerWindows.squareMissFactor_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerWindows.squareMissProduct_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerWindows.squareMissProduct_paperCutoff_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenPowerWindows.squareGcdMissProduct_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 'EvenPowerCover.evenPowerLocal' depends on axioms: [propext, Quot.sound]
 'EvenPowerCover.coverTransfer' depends on axioms: [propext, Quot.sound]
 'EvenPowerCover.classData' does not depend on any axioms
 'EvenPowerCover.squareWindow' depends on axioms: [propext, Classical.choice, Quot.sound]
 'EvenPowerCover.primeSquareWindows' depends on axioms: [propext, Classical.choice, Quot.sound]
-Verified 5 public declarations.
+Verified 59 public declarations.
 
 Independent integer check (Python 3.9.6)
 n = 1..4096, forms = 8192
@@ -27,10 +92,24 @@ Verified CRT with 147 primes, largest 853.
 Direct residue enumeration and CRT idempotents reproduce the Lean literals R and M and give nontrivial gcds for all 8,192 labels.
 
 SHA-256 of the checked artifacts
-e208c82b4db3ddcc45757dcb060c4c7f865f6579c774f5fb31d072e72bdec031  main.tex
-32a1fd96d569866a844d8003205440baa8ab7ae8e05347558bb90000589025e3  Even-Power-Windows.pdf
+39d53cb61f9694314d6d86e1555c915cb216bd2b04abaf21762a4501625c03a9  main.tex
+41aa8dced40bd2f1d329403d1038f142a7fc6f04b5853fafecb0afdc1c0d46ac  Even-Power-Windows.pdf
 3ab1b39d64e1282a1fb829eabfc193d445df58ecdc9dc0eda53be0836009a557  short/main.tex
 1b0b4a19df369a0ea43403676e763e7d29679602f7a41af36d85739694741744  short/Even-Power-Windows-Short.pdf
-e5ce8bf584cc5ab1cd8a0e03d52b37b0a09382c8c382f1e6cb9405b68962e0f8  lean/EvenPowerCover.lean
-7ffa90d01f3969999ef3e4eae225231b289166949387539ec4a6430eed4cf2aa  lean/verify.py
+14a857fead91d5fcdb8b739eb725a85ec58eabfc9f8315b104f2ebdb55891e53  lean/verify.py
+3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71  lean/lean-toolchain
+ad4573cdc4830f566de34a32f8bf00870bfc3f0507f99917e0faf353510fe978  lean/lakefile.toml
+99e7428511fe1a35695a608ddfebbf187d5a685c0edbfa6298f85544d638c6fe  lean/lake-manifest.json
 741bee53f752f5bd6606a5471e03733e9de8ee5c301946a6941eb41e32d05b7e  check_square_cover.py
+6d07f611affdd80fe015722f38a3710b8f9eba04d457801ef1242e7357e4c986  lean/CorollaryAffineRoots.lean
+5e014ab8dbadbbf9eb3127993b517dd753a54d5486e2bb14f9f8351a3bd9c6f3  lean/CorollaryAlgebra.lean
+52ba9eb5871de9f438529bf77086395d1bb5db431c27dfc0cb4ee35b4ae6315f  lean/CorollaryAverage.lean
+bb3a533a43e9b158297ed975f2227db55edd1a04c3d00e73e726f53c5bfb2167  lean/CorollaryCover.lean
+72ea7438637309b9a625a6ff4e7fb752a2af69d8bdd5dcbc697fde6733d4d701  lean/CorollaryLogWindow.lean
+260120a041f0a537f29e1ecc96b1056383975b7947342eda9419f066be8d0ac5  lean/CorollaryPowerImage.lean
+a1d43de64745a4cf2300d329f1f081a053b7113e5f85262166f3cbc91db40246  lean/CorollaryRankin.lean
+91dedea2eed7e45ba2b4a6f56a873876f5829363231df7290817861b708b4657  lean/CorollaryReduction.lean
+af1564216a41838b80427c24e7aefe92c69a5463e12e1c771e710be51837c55e  lean/CorollaryScale.lean
+71ec2a140871d289b68f383d8fa561cd7568aafdbc47ac8d0b9048daa1ee239e  lean/CorollarySieve.lean
+591a725f8c62985e6afd8d735e60356d07d70ea2530b55c6a8ce7a38ceb55763  lean/CorollarySquareProduct.lean
+e5ce8bf584cc5ab1cd8a0e03d52b37b0a09382c8c382f1e6cb9405b68962e0f8  lean/EvenPowerCover.lean
